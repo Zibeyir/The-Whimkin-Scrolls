@@ -1,0 +1,150 @@
+{
+  "level": 1,
+  "category": "The Colors",
+  "supported_languages": ["es", "pt", "ca"],
+  "cards": [
+    {
+      "id": "black",
+      "english": {
+        "text": "Black",
+        "audio": "Level 1 - The Colors/Black.mp3"
+      },
+      "translations": {
+        "es": "Negro",
+        "pt": "Preto",
+        "ca": "Negre"
+      },
+      "image": "Level 1 - The Colors/Black Gem.png"
+    },
+    {
+      "id": "blue",
+      "english": {
+        "text": "Blue",
+        "audio": "Level 1 - The Colors/Blue.mp3"
+      },
+      "translations": {
+        "es": "Azul",
+        "pt": "Azul",
+        "ca": "Blau"
+      },
+      "image": "Level 1 - The Colors/Blue Gem.png"
+    },
+    {
+      "id": "green",
+      "english": {
+        "text": "Green",
+        "audio": "Level 1 - The Colors/Green.mp3"
+      },
+      "translations": {
+        "es": "Verde",
+        "pt": "Verde",
+        "ca": "Verd"
+      },
+      "image": "Level 1 - The Colors/Green Gem.png"
+    },
+    {
+      "id": "pink",
+      "english": {
+        "text": "Pink",
+        "audio": "Level 1 - The Colors/Pink.mp3"
+      },
+      "translations": {
+        "es": "Rosa",
+        "pt": "Rosa",
+        "ca": "Rosa"
+      },
+      "image": "Level 1 - The Colors/Pink Gem.png"
+    },
+    {
+      "id": "white",
+      "english": {
+        "text": "White",
+        "audio": "Level 1 - The Colors/White.mp3"
+      },
+      "translations": {
+        "es": "Blanco",
+        "pt": "Branco",
+        "ca": "Blanc"
+      },
+      "image": "Level 1 - The Colors/White Gem.png"
+    },
+    {
+      "id": "brown",
+      "english": {
+        "text": "Brown",
+        "audio": "Level 1 - The Colors/Brown.mp3"
+      },
+      "translations": {
+        "es": "Marrón",
+        "pt": "Marrom",
+        "ca": "Marró"
+      },
+      "image": "Level 1 - The Colors/Brown Gem.png"
+    },
+    {
+      "id": "gray",
+      "english": {
+        "text": "Gray",
+        "audio": "Level 1 - The Colors/Gray.mp3"
+      },
+      "translations": {
+        "es": "Gris",
+        "pt": "Cinza",
+        "ca": "Gris"
+      },
+      "image": "Level 1 - The Colors/Gray Gem.png"
+    },
+    {
+      "id": "yellow",
+      "english": {
+        "text": "Yellow",
+        "audio": "Level 1 - The Colors/Yellow.mp3"
+      },
+      "translations": {
+        "es": "Amarillo",
+        "pt": "Amarelo",
+        "ca": "Groc"
+      },
+      "image": "Level 1 - The Colors/Yellow Gem.png"
+    },
+    {
+      "id": "orange",
+      "english": {
+        "text": "Orange",
+        "audio": "Level 1 - The Colors/Orange.mp3"
+      },
+      "translations": {
+        "es": "Naranja",
+        "pt": "Laranja",
+        "ca": "Taronja"
+      },
+      "image": "Level 1 - The Colors/Orange Gem.png"
+    },
+    {
+      "id": "red",
+      "english": {
+        "text": "Red",
+        "audio": "Level 1 - The Colors/Red.mp3"
+      },
+      "translations": {
+        "es": "Rojo",
+        "pt": "Vermelho",
+        "ca": "Vermell"
+      },
+      "image": "Level 1 - The Colors/Red Gem.png"
+    },
+    {
+      "id": "purple",
+      "english": {
+        "text": "Purple",
+        "audio": "Level 1 - The Colors/Purple.mp3"
+      },
+      "translations": {
+        "es": "Morado",
+        "pt": "Roxo",
+        "ca": "Morat"
+      },
+      "image": "Level 1 - The Colors/Purple Gem.png"
+    }
+  ]
+}

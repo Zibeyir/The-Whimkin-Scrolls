@@ -1,0 +1,45 @@
+extends Area2D
+
+@onready var sprite = $AnimatedSprite2D
+@onready var particles = $DustTrail
+@onready var audio = $SparkleSound
+
+var speed = 50.0
+var direction = Vector2.ZERO
+var change_interval = 2.0
+var time_passed = 0.0
+var min_bounds = Vector2.ZERO
+var max_bounds = Vector2.ZERO
+
+func _ready():
+	randomize()
+	var screen_rect = get_viewport_rect()
+	min_bounds = Vector2(0, 0)
+	max_bounds = screen_rect.size
+	
+	direction = _get_random_direction()
+	sprite.play("Fly")
+
+func _process(delta):
+	time_passed += delta
+	position += direction * speed * delta
+	
+	if time_passed > change_interval:
+		direction = _get_random_direction()
+		time_passed = 0.0
+
+	if position.x < min_bounds.x or position.x > max_bounds.x:
+		direction.x *= -1
+	if position.y < min_bounds.y or position.y > max_bounds.y:
+		direction.y *= -1
+	
+	sprite.flip_h = direction.x > 0
+
+func _get_random_direction():
+	var angle = randf_range(0, 2 * PI)
+	return Vector2(cos(angle), sin(angle)).normalized()
+
+func _input_event(_viewport, event, _shape_idx):
+	if (event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
+		particles.restart()
+		audio.play()
