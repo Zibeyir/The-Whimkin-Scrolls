@@ -37,7 +37,8 @@ public class ChooseLanguage : MonoBehaviour
 
         if (GameManager.Instance.currentScene == Scenes.START)
         {
-            mainMenu.CallChooseCharacter();
+            StartScreenGameManager.Instance.SelectLanguage(lang);
+            //mainMenu.CallChooseCharacter();
         }
     }
 }

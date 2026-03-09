@@ -94,14 +94,17 @@ public class CharacterCreationUI : MonoBehaviour
 
 		// Guardado simple con PlayerPrefs (equivalente básico a SettingsManager)
 		PlayerPrefs.SetString("CharacterName", enteredName);
-		//PlayerPrefs.SetString("CharacterPortrait", selectedPortraitPath);
-		PlayerPrefs.Save();
+        PlayerPrefs.SetInt("CharacterImage", currentIndex);
+
+        //PlayerPrefs.SetString("CharacterPortrait", selectedPortraitPath);
+        PlayerPrefs.Save();
 
 		Debug.Log("✔ Nombre guardado: " + enteredName);
 		//Debug.Log("✔ Retrato guardado: " + selectedPortraitPath);
 
-		gameObject.SetActive(false); // equivalente a visible = false
+		//gameObject.SetActive(false); // equivalente a visible = false
 
+        StartScreenGameManager.Instance.SelectCharacter(enteredName);
 
         GameManager.Instance.firstTime = false;
         mainMenu.PlayGame();
@@ -110,6 +113,7 @@ public class CharacterCreationUI : MonoBehaviour
 	public void OnCancelPressed()
 	{
         GameManager.Instance.OpenScene((int)Scenes.START);
-        gameObject.SetActive(false); 
+        //gameObject.SetActive(false); 
+        //StartScreenGameManager.Instance.SelectCharacter("Eldan");
     }
 }

@@ -1,8 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
-using UnityEditor.Build.Reporting;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -24,6 +22,7 @@ public class GameManager : MonoBehaviour
     public Scenes currentScene;
     [SerializeField] CanvasGroup canvasGroup;
     [SerializeField] float fadeDuration = 3.0f;
+    [SerializeField] public List<GameObject> Locks;
 
     private void Awake()
     {
@@ -52,8 +51,12 @@ public class GameManager : MonoBehaviour
 
     public void OpenScene(int scene)
     {
-        currentScene = (Scenes)scene;
-        StartCoroutine(FadeIn(scene));
+        if ((scene == 1)||PlayerPrefs.GetInt("DialogueFace", 0) == 1)
+        {
+            currentScene = (Scenes)scene;
+            StartCoroutine(FadeIn(scene));
+        }
+
     }
 
     #region ScreenFader

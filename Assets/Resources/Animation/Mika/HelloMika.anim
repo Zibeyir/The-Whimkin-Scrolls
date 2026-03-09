@@ -22,17 +22,19 @@ AnimationClip:
     curve:
     - time: 0
       value: {fileID: 21300000, guid: c251dc342d482dc4d8626f318ea39eab, type: 3}
-    - time: 0.14285715
-      value: {fileID: 21300000, guid: c1e42b5b35bc83a44b181f299f7f5a4d, type: 3}
-    - time: 0.2857143
-      value: {fileID: 21300000, guid: 3757adad62227244d9f74ba40d89ec8a, type: 3}
-    - time: 0.42857143
-      value: {fileID: 21300000, guid: 20c18dcf82c46384fbb3e644688a9fad, type: 3}
-    - time: 0.5714286
-      value: {fileID: 21300000, guid: 6dac25dce87c17140b4ace42f3d0bc42, type: 3}
-    - time: 0.71428573
-      value: {fileID: 21300000, guid: 89443d536070376458319402540ee8f8, type: 3}
     - time: 0.85714287
+      value: {fileID: 21300000, guid: c251dc342d482dc4d8626f318ea39eab, type: 3}
+    - time: 1
+      value: {fileID: 21300000, guid: c1e42b5b35bc83a44b181f299f7f5a4d, type: 3}
+    - time: 1.1428572
+      value: {fileID: 21300000, guid: 3757adad62227244d9f74ba40d89ec8a, type: 3}
+    - time: 1.2857143
+      value: {fileID: 21300000, guid: 20c18dcf82c46384fbb3e644688a9fad, type: 3}
+    - time: 1.4285715
+      value: {fileID: 21300000, guid: 6dac25dce87c17140b4ace42f3d0bc42, type: 3}
+    - time: 1.5714285
+      value: {fileID: 21300000, guid: 89443d536070376458319402540ee8f8, type: 3}
+    - time: 1.7142857
       value: {fileID: 21300000, guid: 69937e76b0616e54db0e81873d3b40e2, type: 3}
     attribute: m_Sprite
     path: 
@@ -57,6 +59,7 @@ AnimationClip:
       isSerializeReferenceCurve: 0
     pptrCurveMapping:
     - {fileID: 21300000, guid: c251dc342d482dc4d8626f318ea39eab, type: 3}
+    - {fileID: 21300000, guid: c251dc342d482dc4d8626f318ea39eab, type: 3}
     - {fileID: 21300000, guid: c1e42b5b35bc83a44b181f299f7f5a4d, type: 3}
     - {fileID: 21300000, guid: 3757adad62227244d9f74ba40d89ec8a, type: 3}
     - {fileID: 21300000, guid: 20c18dcf82c46384fbb3e644688a9fad, type: 3}
@@ -68,7 +71,7 @@ AnimationClip:
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 1
+    m_StopTime: 1.8571429
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0

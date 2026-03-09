@@ -10,7 +10,7 @@ public class LampyStart : MonoBehaviour
     public ParticleSystem particles;          // <-- Público
     public AudioSource audioSource;           // <-- Público
 
-    private Vector2 direction;
+    public Vector2 direction;
     private float timePassed;
 
     private RectTransform rectTransform;
@@ -46,16 +46,39 @@ public class LampyStart : MonoBehaviour
         Vector2 pos = rectTransform.anchoredPosition;
         Vector2 halfSize = rectTransform.rect.size * 0.5f;
         Vector2 canvasHalf = canvasRect.rect.size * 0.5f;
+        bool changed = false;
 
-        if (pos.x - halfSize.x < -canvasHalf.x || pos.x + halfSize.x > canvasHalf.x)
+        // Üfüqi (X) yoxlan??
+        if (pos.x - halfSize.x < -canvasHalf.x) // Sol t?r?f
         {
-            direction.x *= -1;
-            RotateToDirection();
+            pos.x = -canvasHalf.x + halfSize.x; // ?ç?ri it?l?
+            direction.x = Mathf.Abs(direction.x); // Müsb?t istiqam?t? yön?lt
+            changed = true;
+        }
+        else if (pos.x + halfSize.x > canvasHalf.x) // Sa? t?r?f
+        {
+            pos.x = canvasHalf.x - halfSize.x; // ?ç?ri it?l?
+            direction.x = -Mathf.Abs(direction.x); // M?nfi istiqam?t? yön?lt
+            changed = true;
         }
 
-        if (pos.y - halfSize.y < -canvasHalf.y || pos.y + halfSize.y > canvasHalf.y)
+        // ?aquli (Y) yoxlan??
+        if (pos.y - halfSize.y < -canvasHalf.y) // A?a?? t?r?f
         {
-            direction.y *= -1;
+            pos.y = -canvasHalf.y + halfSize.y;
+            direction.y = Mathf.Abs(direction.y);
+            changed = true;
+        }
+        else if (pos.y + halfSize.y > canvasHalf.y) // Yuxar? t?r?f
+        {
+            pos.y = canvasHalf.y - halfSize.y;
+            direction.y = -Mathf.Abs(direction.y);
+            changed = true;
+        }
+
+        if (changed)
+        {
+            rectTransform.anchoredPosition = pos; // Yeni pozisiyan? t?tbiq et
             RotateToDirection();
         }
     }
@@ -69,7 +92,8 @@ public class LampyStart : MonoBehaviour
     void RotateToDirection()
     {
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        rectTransform.rotation = Quaternion.Euler(0f, angle + 180, 0f);
+        rectTransform.localScale = new Vector3(-Mathf.Sign(direction.x), 1f, 1f); // Voltea horizontalmente según la dirección
+        //rectTransform.rotation = Quaternion.Euler(0f, angle + 180, 0f);
     }
 
     public void OnClick()
