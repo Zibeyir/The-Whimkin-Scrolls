@@ -4,7 +4,6 @@ using UnityEngine.UI;
 using DG.Tweening;
 using System.Collections.Generic;
 
-// İnspektorda Enum ilə Sprite-ı birləşdirəcək struktur
 [System.Serializable]
 public struct ExpressionProfile
 {
@@ -19,10 +18,11 @@ public class DialogueManager : MonoBehaviour
     [Header("Ayarlar")]
     public Lang selectedLanguage;
     public TextAsset dialogueCSV;
+    string playerNameKey = "CharacterName"; // PlayerPrefs üçün vahid açar
 
     [Header("Mika Pozaları (Şəkillər)")]
-    public Image mikaImage; // Mikanın ekrandakı şəkli (UI Image)
-    public List<ExpressionProfile> mikaSprites; // İnspektorda dolduracağın siyahı
+    public Image mikaImage;
+    public List<ExpressionProfile> mikaSprites;
 
     [Header("UI Elementləri")]
     public CanvasGroup dialoguePanel;
@@ -52,10 +52,10 @@ public class DialogueManager : MonoBehaviour
         choicesPanel.SetActive(false);
     }
 
-
     public void StartDialogue(string startID)
     {
         dialoguePanel.gameObject.SetActive(true);
+        dialoguePanel.alpha = 0;
         dialoguePanel.DOFade(1, 0.3f);
         PlayLine(startID);
     }
@@ -70,78 +70,69 @@ public class DialogueManager : MonoBehaviour
 
         currentRow = DialogueDatabase.Rows[rowID];
 
-        // Mikanın şəklini Enum-a görə dəyişirik
+        // Mikanın şəklini dəyişirik
         if (currentRow.expression != MikaExpression.None)
         {
             ChangeMikaSprite(currentRow.expression);
         }
 
-        string localizedText = currentRow.texts[selectedLanguage];
-        string playerName = PlayerPrefs.GetString("CharacterName", "Adventurer");
+        // Mətni emal edirik (Adı yerləşdiririk)
+        string processedText = ProcessText(currentRow.texts[selectedLanguage]);
 
-        // 2. Mətndəki (Player) sözünü real adla əvəz edirik
-        localizedText = localizedText.Replace("(Player)", playerName);
         if (currentRow.type == DialogueType.Speech)
         {
-            mikaText.text = localizedText;
+            mikaText.text = processedText;
             PlayAudio(currentRow.audioBase);
 
-            // BAXIŞ: Əgər növbəti ID bir SEÇİM-dirsə, onu dərhal göstər
+            // GDD Tələbi: Əgər növbəti sətir SEÇİM-dirsə, "Davam et" düyməsini göstərmə, birbaşa seçimləri aç
             if (!string.IsNullOrEmpty(currentRow.nextId1) &&
                 DialogueDatabase.Rows.ContainsKey(currentRow.nextId1) &&
                 DialogueDatabase.Rows[currentRow.nextId1].type == DialogueType.Choice)
             {
-                // Sual və Seçim birdir: "Davam et" düyməsini gizlət, Seçim panelini aç
                 continueButton.gameObject.SetActive(false);
                 SetupChoicePanel(currentRow.nextId1);
             }
             else
             {
-                // Normal danışıq: "Davam et" düyməsini aç, Seçimləri bağla
                 continueButton.gameObject.SetActive(true);
                 choicesPanel.SetActive(false);
             }
         }
         else if (currentRow.type == DialogueType.Choice)
         {
-            string[] options = localizedText.Split('|');
-            if (options.Length >= 2)
-            {
-                option1Text.text = options[0].Trim().Replace("(Player)", playerName);
-                option2Text.text = options[1].Trim().Replace("(Player)", playerName);
-            }
-            // Əgər kimsə səhvən birbaşa Choice ID-sini çağırsa, yenə də paneli qursun
+            // Birbaşa seçim çağırılıbsa
             SetupChoicePanel(rowID);
             continueButton.gameObject.SetActive(false);
         }
     }
 
-    // Seçimləri Excel-dən oxuyub düymələrə yazan köməkçi funksiya
     private void SetupChoicePanel(string choiceID)
     {
         DialogueRow choiceRow = DialogueDatabase.Rows[choiceID];
-        string choiceText = choiceRow.texts[selectedLanguage];
 
-        string rawChoiceText = choiceRow.texts[selectedLanguage];
-        string processedChoiceText = ProcessText(rawChoiceText);
-        string[] options = choiceText.Split('|');
+        // Seçim mətnini emal edirik (Ad daxil olmaqla)
+        string processedChoiceText = ProcessText(choiceRow.texts[selectedLanguage]);
+
+        string[] options = processedChoiceText.Split('|');
         if (options.Length >= 2)
         {
             option1Text.text = options[0].Trim();
             option2Text.text = options[1].Trim();
 
-            // Seçimdən sonra hara gedəcəyimizi cari sətir kimi yadda saxlayırıq
-            // Beləcə MakeChoice funksiyası ChoiceRow-un Target1/Target2-sini istifadə edəcək
-            currentRow = choiceRow;
-
+            currentRow = choiceRow; // Seçimdən sonra hara gedəcəyimizi ChoiceRow-un Target-ləri təyin edəcək
             choicesPanel.SetActive(true);
-            // DOTween ilə kiçik bir effekt (opsional)
-            //choicesPanel.GetComponent<CanvasGroup>().alpha = 0;
-            //choicesPanel.GetComponent<CanvasGroup>().DOFade(1, 0.4f);
+
+            // Kiçik animasiya
+          
         }
     }
 
-    // Şəkli tapan və dəyişən köməkçi funksiya
+    private string ProcessText(string rawText)
+    {
+        string name = PlayerPrefs.GetString(playerNameKey, "Adventurer");
+        return rawText.Replace("(Player)", name);
+    }
+
     private void ChangeMikaSprite(MikaExpression exp)
     {
         foreach (var profile in mikaSprites)
@@ -153,37 +144,33 @@ public class DialogueManager : MonoBehaviour
             }
         }
     }
-    private string ProcessText(string rawText)
-    {
-        string playerName = PlayerPrefs.GetString("CharacterName", "Adventurer");
-        return rawText.Replace("(Player)", playerName);
-    }
 
     private void OnContinuePressed()
     {
         audioSource.Stop();
 
-        if (string.IsNullOrEmpty(currentRow.nextId1)) 
+        if (currentRow == null || string.IsNullOrEmpty(currentRow.nextId1))
             EndDialogue();
-        else PlayLine(currentRow.nextId1);
+        else
+            PlayLine(currentRow.nextId1);
     }
 
     private void MakeChoice(int choiceIndex)
     {
         audioSource.Stop();
         string nextID = (choiceIndex == 1) ? currentRow.nextId1 : currentRow.nextId2;
+
         PlayLine(nextID);
     }
+
     private void PlayAudio(string audioBase)
     {
         if (string.IsNullOrEmpty(audioBase)) return;
 
         string langStr = selectedLanguage.ToString();
+        string[] parts = audioBase.Split('-');
 
-        // Əgər Excel-də audioBase "WM-1" yazılıbsa, biz onu "WM-ES-1" formatına salırıq:
-        string[] parts = audioBase.Split('-'); // "WM" və "1" olaraq ikiyə bölür
         string fileName = parts[0] + "-" + langStr + "-" + parts[1];
-
         string path = $"Audio/{langStr}/{fileName}";
 
         AudioClip clip = Resources.Load<AudioClip>(path);
@@ -192,17 +179,17 @@ public class DialogueManager : MonoBehaviour
             audioSource.clip = clip;
             audioSource.Play();
         }
-        else
-        {
-            Debug.LogWarning("Səs tapılmadı: " + path);
-        }
     }
 
     public void EndDialogue()
     {
         audioSource.Stop();
-        GameManager.Instance.Locks[0].SetActive(false); // Məsələn, dialoq bitəndə ilk lock-u açırıq
-        PlayerPrefs.SetInt("DialogueFace", 1); // Məsələn, bu flag-i set edirik ki, oyun bilsin intro dialoqunun artıq göstərildiyini
+
+            GameManager.Instance.Locks[0].SetActive(false);
+
+        PlayerPrefs.SetInt("DialogueFace", 1);
+        PlayerPrefs.Save();
+
         dialoguePanel.DOFade(0, 0.3f).OnComplete(() => dialoguePanel.gameObject.SetActive(false));
     }
 }

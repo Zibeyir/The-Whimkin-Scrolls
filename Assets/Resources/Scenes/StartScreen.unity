@@ -965,7 +965,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &558302883
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1591,7 +1591,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 903131875}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7011f3e182347294388f852387cd4954, type: 3}
   m_Name: 
@@ -2358,8 +2358,8 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: 06d55c13b6562e24c9c8b364969defa9, type: 3}
-  m_Resource: {fileID: 8300000, guid: 06d55c13b6562e24c9c8b364969defa9, type: 3}
+  m_audioClip: {fileID: 8300000, guid: 107079c848de7e84ab20e08fa3ab0e6e, type: 3}
+  m_Resource: {fileID: 8300000, guid: 107079c848de7e84ab20e08fa3ab0e6e, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 1
   m_Pitch: 1
@@ -8418,7 +8418,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!199 &3935935538671618265
 ParticleSystemRenderer:
   serializedVersion: 6

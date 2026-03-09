@@ -8,7 +8,10 @@ public class StartScreenGameManager : MonoBehaviour
 
     // Singleton Instance
     public static StartScreenGameManager Instance;
-
+    public AudioSource BGAudio;
+    [Header("Mike")]
+    public Button MikeButton;
+    public Animator MikeAnimator;
     [Header("Canvas Qrupları")]
     public CanvasGroup languageCG;
     public CanvasGroup characterCG;
@@ -41,15 +44,23 @@ public class StartScreenGameManager : MonoBehaviour
             });
         }
     }
+    void MikeSet(bool set)
+    {
 
+    }
     private void StartSelectionSequence()
     {
+        MikeButton.interactable = false;
+        BGAudio.volume = 0.6f;
         FadeIn(blurCG);
         FadeIn(languageCG);
     }
 
     private void SkipSetup()
     {
+        MikeButton.interactable = true;
+        MikeAnimator.SetTrigger("Hello");
+
         HideAllInstant();
         Debug.Log("İstifadəçi əvvəl seçim edib, birbaşa xəritə açıldı.");
     }
@@ -58,7 +69,7 @@ public class StartScreenGameManager : MonoBehaviour
     public void SelectLanguage(int lang)
     {
         PlayerPrefs.SetInt("SelectedLanguage", lang);
-
+        Debug.Log("Select Language");
         FadeOut(languageCG, () => {
             FadeIn(characterCG);
         });
@@ -75,11 +86,15 @@ public class StartScreenGameManager : MonoBehaviour
         FadeOut(characterCG);
         FadeOut(blurCG, () => {
         });
+        BGAudio.volume = 1f;
+        MikeButton.interactable = true;
+        MikeAnimator.SetTrigger("Hello");
     }
 
     #region DOTween Helpers
     private void FadeIn(CanvasGroup cg)
     {
+        Debug.Log("Fade In");
         cg.gameObject.SetActive(true);
         cg.DOFade(1, fadeDuration).From(0);
         cg.interactable = true;

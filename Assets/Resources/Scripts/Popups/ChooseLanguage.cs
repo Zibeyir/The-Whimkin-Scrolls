@@ -4,8 +4,7 @@ using UnityEngine;
 public class ChooseLanguage : MonoBehaviour
 {
     public Lang defaultLanguage, currentLanguage;
-    [SerializeField] MainMenu mainMenu;
-
+    public bool TutorialSelectLanguage=false;
     void Start()
     {
         
@@ -35,7 +34,7 @@ public class ChooseLanguage : MonoBehaviour
                 break;
         }
 
-        if (GameManager.Instance.currentScene == Scenes.START)
+        if (TutorialSelectLanguage)
         {
             StartScreenGameManager.Instance.SelectLanguage(lang);
             //mainMenu.CallChooseCharacter();

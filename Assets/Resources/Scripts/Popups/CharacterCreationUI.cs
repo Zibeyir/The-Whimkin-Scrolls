@@ -6,7 +6,7 @@ using TMPro;
 
 public class CharacterCreationUI : MonoBehaviour
 {
-	[SerializeField] MainMenu mainMenu;
+	//[SerializeField] MainMenu mainMenu;
 
     [Header("UI References")]
 	public Button leftButton;
@@ -16,7 +16,7 @@ public class CharacterCreationUI : MonoBehaviour
 	public Button diceButton;
 	public Button confirmButton;
 	public Button cancelButton;
-
+	public CharacterImage characterImage;
 	[SerializeField] List<Sprite> portraits;
 	//private List<string> portraitPaths;
 	private int currentIndex = 0;
@@ -105,15 +105,14 @@ public class CharacterCreationUI : MonoBehaviour
 		//gameObject.SetActive(false); // equivalente a visible = false
 
         StartScreenGameManager.Instance.SelectCharacter(enteredName);
-
+		characterImage.ChangeImage();
         GameManager.Instance.firstTime = false;
-        mainMenu.PlayGame();
     }
 
 	public void OnCancelPressed()
 	{
-        GameManager.Instance.OpenScene((int)Scenes.START);
+        //GameManager.Instance.OpenScene((int)Scenes.START);
         //gameObject.SetActive(false); 
-        //StartScreenGameManager.Instance.SelectCharacter("Eldan");
+        StartScreenGameManager.Instance.SelectCharacter("Eldan");
     }
 }
