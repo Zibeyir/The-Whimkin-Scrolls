@@ -58,7 +58,15 @@ public class GameManager : MonoBehaviour
         }
 
     }
+    public void OpenWorkShopScene()
+    {
+        if (!Locks[0].activeSelf)
+        {
+            currentScene = (Scenes)2;
+            StartCoroutine(FadeIn(2));
+        }
 
+    }
     #region ScreenFader
 
     IEnumerator FadeIn(int scene)

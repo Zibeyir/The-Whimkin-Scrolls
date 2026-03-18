@@ -1018,7 +1018,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd3cdb3248362344592f954fa77be7ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterCreationUI
-  mainMenu: {fileID: 103970582}
   leftButton: {fileID: 502278409}
   rightButton: {fileID: 595616314}
   portraitDisplay: {fileID: 1941187257}
@@ -1026,6 +1025,7 @@ MonoBehaviour:
   diceButton: {fileID: 620470319}
   confirmButton: {fileID: 232020823}
   cancelButton: {fileID: 423944544}
+  characterImage: {fileID: 0}
   portraits:
   - {fileID: 21300000, guid: a38c27d579cbe514abb946ad7514603b, type: 3}
   - {fileID: 21300000, guid: 37905d5237722b7439a61c563aed5e96, type: 3}
@@ -1596,6 +1596,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7011f3e182347294388f852387cd4954, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  BGAudio: {fileID: 0}
+  MikeButton: {fileID: 0}
+  MikeAnimator: {fileID: 0}
   languageCG: {fileID: 5224125212482744814}
   characterCG: {fileID: 558302886}
   blurCG: {fileID: 1321705154}
@@ -1776,7 +1779,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1321705153
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8537,7 +8540,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChooseLanguage
   defaultLanguage: 0
   currentLanguage: 0
-  mainMenu: {fileID: 103970582}
+  TutorialSelectLanguage: 0
 --- !u!224 &4447366822398860122
 RectTransform:
   m_ObjectHideFlags: 0
