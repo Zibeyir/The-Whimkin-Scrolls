@@ -5,146 +5,102 @@
   "cards": [
     {
       "id": "black",
-      "english": {
-        "text": "Black",
-        "audio": "Level 1 - The Colors/Black.mp3"
-      },
-      "translations": {
-        "es": "Negro",
-        "pt": "Preto",
-        "ca": "Negre"
-      },
-      "image": "Level 1 - The Colors/Black Gem.png"
+      "en": "Black",
+      "es": "Negro",
+      "pt": "Preto",
+      "ca": "Negre",
+      "audioPath": "Level 1 - The Colors/Black",
+      "imagePath": "Level 1 - The Colors/Black Gem"
     },
     {
       "id": "blue",
-      "english": {
-        "text": "Blue",
-        "audio": "Level 1 - The Colors/Blue.mp3"
-      },
-      "translations": {
-        "es": "Azul",
-        "pt": "Azul",
-        "ca": "Blau"
-      },
-      "image": "Level 1 - The Colors/Blue Gem.png"
+      "en": "Blue",
+      "es": "Azul",
+      "pt": "Azul",
+      "ca": "Blau",
+      "audioPath": "Level 1 - The Colors/Blue",
+      "imagePath": "Level 1 - The Colors/Blue Gem"
     },
     {
       "id": "green",
-      "english": {
-        "text": "Green",
-        "audio": "Level 1 - The Colors/Green.mp3"
-      },
-      "translations": {
-        "es": "Verde",
-        "pt": "Verde",
-        "ca": "Verd"
-      },
-      "image": "Level 1 - The Colors/Green Gem.png"
+      "en": "Green",
+      "es": "Verde",
+      "pt": "Verde",
+      "ca": "Verd",
+      "audioPath": "Level 1 - The Colors/Green",
+      "imagePath": "Level 1 - The Colors/Green Gem"
     },
     {
       "id": "pink",
-      "english": {
-        "text": "Pink",
-        "audio": "Level 1 - The Colors/Pink.mp3"
-      },
-      "translations": {
-        "es": "Rosa",
-        "pt": "Rosa",
-        "ca": "Rosa"
-      },
-      "image": "Level 1 - The Colors/Pink Gem.png"
+      "en": "Pink",
+      "es": "Rosa",
+      "pt": "Rosa",
+      "ca": "Rosa",
+      "audioPath": "Level 1 - The Colors/Pink",
+      "imagePath": "Level 1 - The Colors/Pink Gem"
     },
     {
       "id": "white",
-      "english": {
-        "text": "White",
-        "audio": "Level 1 - The Colors/White.mp3"
-      },
-      "translations": {
-        "es": "Blanco",
-        "pt": "Branco",
-        "ca": "Blanc"
-      },
-      "image": "Level 1 - The Colors/White Gem.png"
+      "en": "White",
+      "es": "Blanco",
+      "pt": "Branco",
+      "ca": "Blanc",
+      "audioPath": "Level 1 - The Colors/White",
+      "imagePath": "Level 1 - The Colors/White Gem"
     },
     {
       "id": "brown",
-      "english": {
-        "text": "Brown",
-        "audio": "Level 1 - The Colors/Brown.mp3"
-      },
-      "translations": {
-        "es": "Marrón",
-        "pt": "Marrom",
-        "ca": "Marró"
-      },
-      "image": "Level 1 - The Colors/Brown Gem.png"
+      "en": "Brown",
+      "es": "Marrón",
+      "pt": "Marrom",
+      "ca": "Marró",
+      "audioPath": "Level 1 - The Colors/Brown",
+      "imagePath": "Level 1 - The Colors/Brown Gem"
     },
     {
       "id": "gray",
-      "english": {
-        "text": "Gray",
-        "audio": "Level 1 - The Colors/Gray.mp3"
-      },
-      "translations": {
-        "es": "Gris",
-        "pt": "Cinza",
-        "ca": "Gris"
-      },
-      "image": "Level 1 - The Colors/Gray Gem.png"
+      "en": "Gray",
+      "es": "Gris",
+      "pt": "Cinza",
+      "ca": "Gris",
+      "audioPath": "Level 1 - The Colors/Gray",
+      "imagePath": "Level 1 - The Colors/Gray Gem"
     },
     {
       "id": "yellow",
-      "english": {
-        "text": "Yellow",
-        "audio": "Level 1 - The Colors/Yellow.mp3"
-      },
-      "translations": {
-        "es": "Amarillo",
-        "pt": "Amarelo",
-        "ca": "Groc"
-      },
-      "image": "Level 1 - The Colors/Yellow Gem.png"
+      "en": "Yellow",
+      "es": "Amarillo",
+      "pt": "Amarelo",
+      "ca": "Groc",
+      "audioPath": "Level 1 - The Colors/Yellow",
+      "imagePath": "Level 1 - The Colors/Yellow Gem"
     },
     {
       "id": "orange",
-      "english": {
-        "text": "Orange",
-        "audio": "Level 1 - The Colors/Orange.mp3"
-      },
-      "translations": {
-        "es": "Naranja",
-        "pt": "Laranja",
-        "ca": "Taronja"
-      },
-      "image": "Level 1 - The Colors/Orange Gem.png"
+      "en": "Orange",
+      "es": "Naranja",
+      "pt": "Laranja",
+      "ca": "Taronja",
+      "audioPath": "Level 1 - The Colors/Orange",
+      "imagePath": "Level 1 - The Colors/Orange Gem"
     },
     {
       "id": "red",
-      "english": {
-        "text": "Red",
-        "audio": "Level 1 - The Colors/Red.mp3"
-      },
-      "translations": {
-        "es": "Rojo",
-        "pt": "Vermelho",
-        "ca": "Vermell"
-      },
-      "image": "Level 1 - The Colors/Red Gem.png"
+      "en": "Red",
+      "es": "Rojo",
+      "pt": "Vermelho",
+      "ca": "Vermell",
+      "audioPath": "Level 1 - The Colors/Red",
+      "imagePath": "Level 1 - The Colors/Red Gem"
     },
     {
       "id": "purple",
-      "english": {
-        "text": "Purple",
-        "audio": "Level 1 - The Colors/Purple.mp3"
-      },
-      "translations": {
-        "es": "Morado",
-        "pt": "Roxo",
-        "ca": "Morat"
-      },
-      "image": "Level 1 - The Colors/Purple Gem.png"
+      "en": "Purple",
+      "es": "Morado",
+      "pt": "Roxo",
+      "ca": "Morat",
+      "audioPath": "Level 1 - The Colors/Purple",
+      "imagePath": "Level 1 - The Colors/Purple Gem"
     }
   ]
 }

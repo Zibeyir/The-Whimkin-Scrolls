@@ -2,14 +2,9 @@
 using TMPro;
 using UnityEngine.UI;
 using DG.Tweening;
+using System.Collections;
 using System.Collections.Generic;
-
-[System.Serializable]
-public struct ExpressionProfile
-{
-    public MikaExpression expression;
-    public Sprite sprite;
-}
+using System.Text.RegularExpressions;
 
 public class DialogueManager : MonoBehaviour
 {
@@ -18,9 +13,9 @@ public class DialogueManager : MonoBehaviour
     [Header("Ayarlar")]
     public Lang selectedLanguage;
     public TextAsset dialogueCSV;
-    string playerNameKey = "CharacterName"; // PlayerPrefs üçün vahid açar
+    private string playerNameKey = "CharacterName";
 
-    [Header("Mika Pozaları (Şəkillər)")]
+    [Header("Mika Pozaları (UI)")]
     public Image mikaImage;
     public List<ExpressionProfile> mikaSprites;
 
@@ -36,12 +31,23 @@ public class DialogueManager : MonoBehaviour
     public Button option2Button;
     public TextMeshProUGUI option2Text;
 
-    [Header("Audio")]
+    [Header("Audio & Musiqi")]
     public AudioSource audioSource;
+    public AudioSource backgroundMusic;
+    public float duckedVolume = 0.2f;
+    private float originalBGMVolume;
+
+    // Minioyunlar üçün dialoqun bitdiyini xəbər verən Event
+    public System.Action OnDialogueEnded;
 
     private DialogueRow currentRow;
+    private Coroutine subtitleCoroutine;
 
-    private void Awake() => Instance = this;
+    private void Awake()
+    {
+        if (Instance == null) Instance = this;
+        else Destroy(gameObject);
+    }
 
     private void Start()
     {
@@ -49,7 +55,9 @@ public class DialogueManager : MonoBehaviour
         continueButton.onClick.AddListener(OnContinuePressed);
         option1Button.onClick.AddListener(() => MakeChoice(1));
         option2Button.onClick.AddListener(() => MakeChoice(2));
+
         choicesPanel.SetActive(false);
+        if (backgroundMusic != null) originalBGMVolume = backgroundMusic.volume;
     }
 
     public void StartDialogue(string startID)
@@ -62,6 +70,10 @@ public class DialogueManager : MonoBehaviour
 
     private void PlayLine(string rowID)
     {
+        // Əgər yeni sətir başlayırsa, köhnə coroutine-i dərhal dayandırırıq
+        if (subtitleCoroutine != null) StopCoroutine(subtitleCoroutine);
+        audioSource.Stop();
+
         if (!DialogueDatabase.Rows.ContainsKey(rowID))
         {
             EndDialogue();
@@ -70,60 +82,102 @@ public class DialogueManager : MonoBehaviour
 
         currentRow = DialogueDatabase.Rows[rowID];
 
-        // Mikanın şəklini dəyişirik
         if (currentRow.expression != MikaExpression.None)
-        {
             ChangeMikaSprite(currentRow.expression);
-        }
-
-        // Mətni emal edirik (Adı yerləşdiririk)
-        string processedText = ProcessText(currentRow.texts[selectedLanguage]);
 
         if (currentRow.type == DialogueType.Speech)
         {
-            mikaText.text = processedText;
             PlayAudio(currentRow.audioBase);
+            subtitleCoroutine = StartCoroutine(DisplaySyncedText(currentRow.texts[selectedLanguage]));
 
-            // GDD Tələbi: Əgər növbəti sətir SEÇİM-dirsə, "Davam et" düyməsini göstərmə, birbaşa seçimləri aç
-            if (!string.IsNullOrEmpty(currentRow.nextId1) &&
-                DialogueDatabase.Rows.ContainsKey(currentRow.nextId1) &&
-                DialogueDatabase.Rows[currentRow.nextId1].type == DialogueType.Choice)
-            {
-                continueButton.gameObject.SetActive(false);
-                SetupChoicePanel(currentRow.nextId1);
-            }
-            else
-            {
-                continueButton.gameObject.SetActive(true);
-                choicesPanel.SetActive(false);
-            }
+            // DÜZƏLİŞ: Düyməni dərhal aktiv edirik ki, oyunçu istədiyi an basıb keçə bilsin
+            continueButton.gameObject.SetActive(true);
         }
         else if (currentRow.type == DialogueType.Choice)
         {
-            // Birbaşa seçim çağırılıbsa
             SetupChoicePanel(rowID);
             continueButton.gameObject.SetActive(false);
+        }
+    }
+
+    private IEnumerator DisplaySyncedText(string rawText)
+    {
+        string processedText = ProcessText(rawText);
+        string[] segments = processedText.Split('^');
+
+        if (backgroundMusic != null) backgroundMusic.DOFade(duckedVolume, 0.5f);
+
+        // --- BURADAKI continueButton.gameObject.SetActive(false) SƏTRİNİ SİLDİK ---
+
+        bool hasAudio = audioSource.clip != null;
+        if (hasAudio) yield return null;
+
+        float fallbackTimer = 0f;
+
+        foreach (string seg in segments)
+        {
+            Match match = Regex.Match(seg, @"\[(\d+\.?\d*)\]\s*(.*)");
+
+            if (match.Success)
+            {
+                float startTime = float.Parse(match.Groups[1].Value);
+                string cleanText = match.Groups[2].Value.Trim();
+
+                if (hasAudio && audioSource.isPlaying)
+                {
+                    yield return new WaitUntil(() => audioSource.time >= startTime || !audioSource.isPlaying);
+                }
+                else if (!hasAudio)
+                {
+                    float waitTime = startTime - fallbackTimer;
+                    if (waitTime > 0) yield return new WaitForSeconds(waitTime);
+                    fallbackTimer = startTime;
+                }
+
+                mikaText.DOFade(0, 0.1f).OnComplete(() => {
+                    mikaText.text = cleanText;
+                    mikaText.DOFade(1, 0.1f);
+                });
+            }
+            else
+            {
+                mikaText.text = seg.Trim();
+            }
+        }
+
+        // --- BURADAKİ yield return new WaitUntil(() => !audioSource.isPlaying) SƏTRİNİ SİLDİK ---
+        // Çünki oyunçunun səsin bitməsini gözləməsini istəmirik.
+
+        CheckIfNextIsChoice();
+    }
+
+    private void CheckIfNextIsChoice()
+    {
+        if (!string.IsNullOrEmpty(currentRow.nextId1) &&
+            DialogueDatabase.Rows.ContainsKey(currentRow.nextId1) &&
+            DialogueDatabase.Rows[currentRow.nextId1].type == DialogueType.Choice)
+        {
+            continueButton.gameObject.SetActive(false);
+            SetupChoicePanel(currentRow.nextId1);
+        }
+        else
+        {
+            continueButton.gameObject.SetActive(true);
         }
     }
 
     private void SetupChoicePanel(string choiceID)
     {
         DialogueRow choiceRow = DialogueDatabase.Rows[choiceID];
-
-        // Seçim mətnini emal edirik (Ad daxil olmaqla)
         string processedChoiceText = ProcessText(choiceRow.texts[selectedLanguage]);
-
         string[] options = processedChoiceText.Split('|');
+
         if (options.Length >= 2)
         {
             option1Text.text = options[0].Trim();
             option2Text.text = options[1].Trim();
-
-            currentRow = choiceRow; // Seçimdən sonra hara gedəcəyimizi ChoiceRow-un Target-ləri təyin edəcək
+            currentRow = choiceRow;
             choicesPanel.SetActive(true);
-
-            // Kiçik animasiya
-          
         }
     }
 
@@ -147,8 +201,7 @@ public class DialogueManager : MonoBehaviour
 
     private void OnContinuePressed()
     {
-        audioSource.Stop();
-
+        StopAudioAndSubtitles();
         if (currentRow == null || string.IsNullOrEmpty(currentRow.nextId1))
             EndDialogue();
         else
@@ -157,9 +210,9 @@ public class DialogueManager : MonoBehaviour
 
     private void MakeChoice(int choiceIndex)
     {
-        audioSource.Stop();
+        StopAudioAndSubtitles();
+        choicesPanel.SetActive(false);
         string nextID = (choiceIndex == 1) ? currentRow.nextId1 : currentRow.nextId2;
-
         PlayLine(nextID);
     }
 
@@ -169,6 +222,9 @@ public class DialogueManager : MonoBehaviour
 
         string langStr = selectedLanguage.ToString();
         string[] parts = audioBase.Split('-');
+
+        // Təhlükəsizlik: Əgər CSV-də format səhvdirsə (tire yoxdursa) xəta verməsin
+        if (parts.Length < 2) return;
 
         string fileName = parts[0] + "-" + langStr + "-" + parts[1];
         string path = $"Audio/{langStr}/{fileName}";
@@ -181,10 +237,25 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
+    private void StopAudioAndSubtitles()
+    {
+        if (subtitleCoroutine != null) StopCoroutine(subtitleCoroutine);
+        audioSource.Stop();
+    }
+
     public void EndDialogue()
     {
-        audioSource.Stop();
+        StopAudioAndSubtitles();
 
+        // Musiqini qaytarırıq
+        if (backgroundMusic != null) backgroundMusic.DOFade(originalBGMVolume, 0.5f);
+
+        // Minioyuna "bitdi" xəbərini göndəririk
+        OnDialogueEnded?.Invoke();
+        OnDialogueEnded = null;
+
+        // World Map-dakı kilitləri açmaq üçün (əgər varsa)
+        if (GameManager.Instance != null && GameManager.Instance.Locks.Count > 0)
             GameManager.Instance.Locks[0].SetActive(false);
 
         PlayerPrefs.SetInt("DialogueFace", 1);
@@ -192,4 +263,12 @@ public class DialogueManager : MonoBehaviour
 
         dialoguePanel.DOFade(0, 0.3f).OnComplete(() => dialoguePanel.gameObject.SetActive(false));
     }
+}
+
+// Mika ifadələri üçün struct
+[System.Serializable]
+public struct ExpressionProfile
+{
+    public MikaExpression expression;
+    public Sprite sprite;
 }

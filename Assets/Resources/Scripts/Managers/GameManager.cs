@@ -43,11 +43,6 @@ public class GameManager : MonoBehaviour
         //JSONManager.Instance.LoadGameData(); //TODO quitar comentario cuando el sistema de guardado funcione
     }
 
-    void Update()
-    {
-
-    }
-
 
     public void OpenScene(int scene)
     {

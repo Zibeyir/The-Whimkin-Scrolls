@@ -1,8 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections.Generic;
 
-
-// Excel-dən oxunacaq hər bir sətrin məlumatları
+[System.Serializable]
 public class DialogueRow
 {
     public string id;
