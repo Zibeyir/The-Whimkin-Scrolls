@@ -5,6 +5,7 @@ using UnityEngine;
 // 1. S?s adlar?n? bura ?lav? et (Enum)
 public enum SoundType
 {
+    Hello,
     Click,
     Correct,
     Wrong,

@@ -20,12 +20,13 @@ public class DialogueManager : MonoBehaviour
     public List<ExpressionProfile> mikaSprites;
 
     [Header("UI Elementləri")]
-    public CanvasGroup dialoguePanel;
+    public CanvasGroup dialoguePanel; // Əsas ana panel (Görünmə/İtmə animasiyası üçün)
+    public GameObject mikaPanel;      // YENİ: Sırf Mikanın yazısı və arxa planı olan qutu
     public TextMeshProUGUI mikaText;
     public Button continueButton;
 
     [Header("Seçim UI (Choices)")]
-    public GameObject choicesPanel;
+    public GameObject choicesPanel;   // Sırf seçimlər olan qutu
     public Button option1Button;
     public TextMeshProUGUI option1Text;
     public Button option2Button;
@@ -47,11 +48,11 @@ public class DialogueManager : MonoBehaviour
     {
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
+        DialogueDatabase.LoadCSV(dialogueCSV);
     }
 
     private void Start()
     {
-        DialogueDatabase.LoadCSV(dialogueCSV);
         continueButton.onClick.AddListener(OnContinuePressed);
         option1Button.onClick.AddListener(() => MakeChoice(1));
         option2Button.onClick.AddListener(() => MakeChoice(2));
@@ -62,11 +63,18 @@ public class DialogueManager : MonoBehaviour
 
     public void StartDialogue(string startID)
     {
+        // YENİ ƏLAVƏ: Dialoq başlamazdan dərhal əvvəl yaddaşdakı son seçilmiş dili oxuyuruq
+        if (PlayerPrefs.HasKey("SelectedLanguage"))
+        {
+            selectedLanguage = (Lang)PlayerPrefs.GetInt("SelectedLanguage");
+        }
+
+        // Qalan kodlar olduğu kimi qalır...
         dialoguePanel.gameObject.SetActive(true);
         dialoguePanel.alpha = 0;
         dialoguePanel.DOFade(1, 0.3f);
         PlayLine(startID);
-    }
+    }//Y los repartió entre sus amigos más sabios para que los guardara
 
     private void PlayLine(string rowID)
     {
@@ -87,14 +95,21 @@ public class DialogueManager : MonoBehaviour
 
         if (currentRow.type == DialogueType.Speech)
         {
+            // CASSANDRA-NIN QAYDASI: Mika danışanda Mika Panelini aç, Seçimləri gizlət!
+            if (mikaPanel != null) mikaPanel.SetActive(true);
+            choicesPanel.SetActive(false);
+
             PlayAudio(currentRow.audioBase);
             subtitleCoroutine = StartCoroutine(DisplaySyncedText(currentRow.texts[selectedLanguage]));
 
-            // DÜZƏLİŞ: Düyməni dərhal aktiv edirik ki, oyunçu istədiyi an basıb keçə bilsin
             continueButton.gameObject.SetActive(true);
         }
         else if (currentRow.type == DialogueType.Choice)
         {
+            // CASSANDRA-NIN QAYDASI: Seçim gələndə Mika Panelini TAMAMİLƏ GİZLƏT!
+            if (mikaPanel != null) mikaPanel.SetActive(false);
+            choicesPanel.SetActive(true);
+
             SetupChoicePanel(rowID);
             continueButton.gameObject.SetActive(false);
         }
@@ -106,8 +121,6 @@ public class DialogueManager : MonoBehaviour
         string[] segments = processedText.Split('^');
 
         if (backgroundMusic != null) backgroundMusic.DOFade(duckedVolume, 0.5f);
-
-        // --- BURADAKI continueButton.gameObject.SetActive(false) SƏTRİNİ SİLDİK ---
 
         bool hasAudio = audioSource.clip != null;
         if (hasAudio) yield return null;
@@ -145,25 +158,8 @@ public class DialogueManager : MonoBehaviour
             }
         }
 
-        // --- BURADAKİ yield return new WaitUntil(() => !audioSource.isPlaying) SƏTRİNİ SİLDİK ---
-        // Çünki oyunçunun səsin bitməsini gözləməsini istəmirik.
-
-        CheckIfNextIsChoice();
-    }
-
-    private void CheckIfNextIsChoice()
-    {
-        if (!string.IsNullOrEmpty(currentRow.nextId1) &&
-            DialogueDatabase.Rows.ContainsKey(currentRow.nextId1) &&
-            DialogueDatabase.Rows[currentRow.nextId1].type == DialogueType.Choice)
-        {
-            continueButton.gameObject.SetActive(false);
-            SetupChoicePanel(currentRow.nextId1);
-        }
-        else
-        {
-            continueButton.gameObject.SetActive(true);
-        }
+        // Mika sözünü bitirdi, oyunçu davam etmək üçün düyməyə basmalıdır
+        continueButton.gameObject.SetActive(true);
     }
 
     private void SetupChoicePanel(string choiceID)
@@ -174,10 +170,11 @@ public class DialogueManager : MonoBehaviour
 
         if (options.Length >= 2)
         {
-            option1Text.text = options[0].Trim();
-            option2Text.text = options[1].Trim();
+            // CASSANDRA-NIN TƏLƏBİ: Seçimlərin əvvəlinə Diamond (♦) əlavə edildi
+            option1Text.text = "♦ " + options[0].Trim();
+            option2Text.text = "♦ " + options[1].Trim();
+
             currentRow = choiceRow;
-            choicesPanel.SetActive(true);
         }
     }
 
@@ -223,7 +220,6 @@ public class DialogueManager : MonoBehaviour
         string langStr = selectedLanguage.ToString();
         string[] parts = audioBase.Split('-');
 
-        // Təhlükəsizlik: Əgər CSV-də format səhvdirsə (tire yoxdursa) xəta verməsin
         if (parts.Length < 2) return;
 
         string fileName = parts[0] + "-" + langStr + "-" + parts[1];
@@ -247,14 +243,11 @@ public class DialogueManager : MonoBehaviour
     {
         StopAudioAndSubtitles();
 
-        // Musiqini qaytarırıq
         if (backgroundMusic != null) backgroundMusic.DOFade(originalBGMVolume, 0.5f);
 
-        // Minioyuna "bitdi" xəbərini göndəririk
         OnDialogueEnded?.Invoke();
         OnDialogueEnded = null;
 
-        // World Map-dakı kilitləri açmaq üçün (əgər varsa)
         if (GameManager.Instance != null && GameManager.Instance.Locks.Count > 0)
             GameManager.Instance.Locks[0].SetActive(false);
 

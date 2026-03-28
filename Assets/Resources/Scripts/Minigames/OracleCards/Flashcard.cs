@@ -34,7 +34,7 @@ public class Flashcard : MonoBehaviour
         // Raund məntiqinə görə Ön Üzü (Front) tənzimləyirik
         if (round == GameRound.Round1_Learn)
         {
-            frontImage.gameObject.SetActive(true);
+            FrontImageSet(true);
             //if (frontText != null) frontText.gameObject.SetActive(false);
             frontImage.sprite = img;
             frontText.text = englishWord.ToUpper();
@@ -42,19 +42,20 @@ public class Flashcard : MonoBehaviour
         }
         else if (round == GameRound.Round2_Native)
         {
-            frontImage.gameObject.SetActive(false);
+            FrontImageSet(false);
             if (frontText != null)
             {
-                frontText.gameObject.SetActive(true);
+                FrontImageSet(true);
                 frontText.text = englishWord.ToUpper();
             }
         }
         else if (round == GameRound.Round3_English)
         {
-            frontImage.gameObject.SetActive(false);
+            FrontImageSet(false);
             if (frontText != null)
             {
-                frontText.gameObject.SetActive(true);
+                FrontImageSet(true);
+
                 frontText.text = translatedWord.ToUpper();
             }
         }
@@ -80,6 +81,11 @@ public class Flashcard : MonoBehaviour
         {
             PlayPronunciation();
         }
+    }
+    public void FrontImageSet(bool set)
+    {
+        if (frontImage != null)
+            frontImage.gameObject.SetActive(set);
     }
 
     // UI düyməsi (Button) olaraq kartın özünə bağlanmalıdır
@@ -122,6 +128,7 @@ public class Flashcard : MonoBehaviour
     {
         if (currentPronunciation != null && cardAudioSource != null)
         {
+            cardAudioSource.Stop();
             cardAudioSource.PlayOneShot(currentPronunciation);
         }
     }

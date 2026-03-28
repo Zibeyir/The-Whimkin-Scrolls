@@ -59,7 +59,7 @@ public class StartScreenGameManager : MonoBehaviour
     private void SkipSetup()
     {
         MikeButton.interactable = true;
-        MikeAnimator.SetTrigger("Hello");
+        //MikeAnimator.SetTrigger("Hello");
 
         HideAllInstant();
         Debug.Log("İstifadəçi əvvəl seçim edib, birbaşa xəritə açıldı.");

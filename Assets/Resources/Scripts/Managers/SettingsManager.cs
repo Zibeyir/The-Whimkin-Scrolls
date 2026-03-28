@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.UI;
 
@@ -14,7 +14,7 @@ public class SettingsManager : MonoBehaviour
 {
     public static SettingsManager Instance;
 
-    //public AudioMixer audioMixer;
+    public AudioMixer audioMixer;
 
     public float musicVolume = 0.7f;
     public float sfxVolume = 0.7f;
@@ -37,19 +37,23 @@ public class SettingsManager : MonoBehaviour
 
     public void SetMusicVolume(float volume)
     {
-        //audioMixer.SetFloat("musicVolume", Mathf.Log10(volume) * 20f);
+        // Həmişə minimum 0.0001f qoyuruq ki, Log10 xəta verməsin
+        float dB = Mathf.Log10(Mathf.Max(0.0001f, volume)) * 20f;
+        audioMixer.SetFloat("musicVolume", dB);
         musicVolume = volume;
     }
 
     public void SetSFXVolume(float volume)
     {
-        //audioMixer.SetFloat("sFXVolume", Mathf.Log10(volume) * 20f);
+        float dB = Mathf.Log10(Mathf.Max(0.0001f, volume)) * 20f;
+        audioMixer.SetFloat("sFXVolume", dB);
         sfxVolume = volume;
     }
 
     public void SetVOVolume(float volume)
     {
-        //audioMixer.SetFloat("voVolume", Mathf.Log10(volume) * 20f);
+        float dB = Mathf.Log10(Mathf.Max(0.0001f, volume)) * 20f;
+        audioMixer.SetFloat("voVolume", dB);
         voVolume = volume;
     }
 
