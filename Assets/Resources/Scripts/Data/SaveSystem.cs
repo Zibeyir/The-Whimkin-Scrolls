@@ -4,37 +4,35 @@ using System.IO;
 [System.Serializable]
 public class PlayerData
 {
-    // Yadda saxlanılacaq məlumatlar
     public string playerName = "Adventurer";
     public int tokens = 0;
-    public int currentLevel = 1;
-    public int selectedLanguage = 0; // 0: ES, 1: PT, 2: CAT, 3: EN
+    public int unlockedLevel = 1;
+    public int selectedLanguage = 0; // 0:ES, 1:PT, 2:CAT, 3:EN
     public float musicVolume = 0.7f;
     public float sfxVolume = 0.7f;
-    public float voVolume = 0.7f;
 }
 
 public static class SaveSystem
 {
-    private static string savePath = Path.Combine(Application.persistentDataPath, "player_save.json");
+    // Bütün səhnələr bu fayla yazacaq və oxuyacaq
+    private static string path = Path.Combine(Application.persistentDataPath, "player_save_final.json");
 
-    public static void SaveGame(PlayerData data)
+    public static void Save(PlayerData data)
     {
         string json = JsonUtility.ToJson(data, true);
-        File.WriteAllText(savePath, json);
-        Debug.Log("Oyun Yadda Saxlanıldı: " + savePath);
+        File.WriteAllText(path, json);
+        Debug.Log("Oyun Yadda Saxlanıldı: " + path);
     }
 
-    public static PlayerData LoadGame()
+    public static PlayerData Load()
     {
-        if (File.Exists(savePath))
+        if (File.Exists(path))
         {
-            string json = File.ReadAllText(savePath);
+            string json = File.ReadAllText(path);
             return JsonUtility.FromJson<PlayerData>(json);
         }
-        else
-        {
-            return new PlayerData(); // Fayl yoxdursa, default dəyərlərlə yeni data yarat
-        }
+
+        // Fayl yoxdursa (oyun ilk dəfə açılırsa), təmiz data qaytarır
+        return new PlayerData();
     }
 }

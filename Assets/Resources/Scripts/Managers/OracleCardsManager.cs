@@ -4,129 +4,134 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.SceneManagement;
+using DG.Tweening;
+using System.IO;
 
 public class OracleCardsManager : MonoBehaviour
 {
     public static OracleCardsManager Instance;
 
-    [Header("Verilənlər (Data)")]
-    public TextAsset jsonFile;
-    public string introDialogueID = "OC_1"; // Raund 1-dən əvvəl
-    public string midDialogueID = "OC_4";   // Raund 2-dən əvvəl
-    public string outroDialogueID = "OC_6"; // Oyun bitəndə
+    [Header("UI & Flashcards")]
+    public Flashcard learnFlashcard;
+    public Flashcard quizFlashcard;
+    private Flashcard currentFlashcard;
+    public GameObject gameUI;
+    public GameObject quizPanel;
+    public CanvasGroup blurOverlay;
 
-    [Header("Əsas UI Elementləri")]
-    // DƏYİŞİKLİK: 2 Ayrı Kart Xanası (İnspectorda bunları bağla)
-    public Flashcard learnFlashcard; // Raund 1 üçün kart
-    public Flashcard quizFlashcard;  // Raund 2 və 3 üçün kart
-    private Flashcard currentFlashcard; // Kod özü arxa planda idarə edəcək
+    [Header("Token Sequence UI")]
+    public GameObject tokenSign;
+    public RectTransform tokenIcon;
+    public Button tokenCollectButton;
 
+    [Header("Audio")]
+    public AudioSource mikaFeedbackSource;
+    public AudioSource englishWordSource;
+    public AudioClip mikaCorrectClip;
+    public AudioClip mikaIncorrectClip;
+    public AudioClip tokenGotClip;
+    public AudioClip tokenTouchClip;
+
+    [Header("Controls")]
     public Button nextButton;
     public Button backButton;
+    public Button imReadyButton;
+    public Button flipButton;
     public Slider progressBar;
-    public GameObject gameUI;
     public TextMeshProUGUI progressText;
-
-    [Header("Quiz UI (Round 2 & 3)")]
-    public GameObject quizPanel;
+    public Image roundImage;
+    public Sprite[] roundSprites;
     public Button[] optionButtons;
     public TextMeshProUGUI[] optionTexts;
 
-    [Header("Lampy (Reaksiyalar)")]
-    public Animator lampyAnimator;
-    public Sprite lampyHappy;
-    public Sprite lampySad;
-    public Sprite lampyNeutral;
-
-    [Header("Naviqasiya Düymələri")]
-    public Button flipButton;
-    public Button imReadyButton;
-
-    public Image roundImage;
-    public Sprite[] roundSprites;
+    [Header("Data")]
+    public TextAsset jsonFile;
+    // CASSANDRA: "Show all dialogues at the beginning". 
+    // Yalnız Intro istifadə olunacaq, Raund aralarında dialoq olmayacaq.
+    public string introDialogueID = "OC_1";
 
     // Daxili Dəyişənlər
     private List<VocabCard> allCards = new List<VocabCard>();
     private List<VocabCard> activeDeck = new List<VocabCard>();
+    private PlayerData gameData;
+    private GameRound currentRound;
     private VocabCard currentCardData;
 
-    private GameRound currentRound = GameRound.Round1_Learn;
-    public int round1Index = 0;
-    private int totalCardsInRound;
+    private int round1Index = 0;
+    private int totalCardsInRound = 0;
     private int correctAnswers = 0;
 
-    private void Awake() => Instance = this;
-
-    private void Start()
+    void Awake()
     {
+        Instance = this;
+        gameData = SaveSystem.Load();
+    }
+
+    void Start()
+    {
+        // UI Başlanğıc vəziyyəti
         gameUI.SetActive(true);
         quizPanel.SetActive(false);
         imReadyButton.gameObject.SetActive(false);
         flipButton.gameObject.SetActive(false);
         nextButton.gameObject.SetActive(false);
-        if (backButton != null) backButton.gameObject.SetActive(false);
+        tokenSign.SetActive(false);
 
-        // Başlanğıcda hər iki kartı gizlədirik ki, dialoq vaxtı görünməsinlər
+        if (blurOverlay != null)
+        {
+            blurOverlay.alpha = 0;
+            blurOverlay.gameObject.SetActive(false);
+        }
+
         if (learnFlashcard != null) learnFlashcard.gameObject.SetActive(false);
         if (quizFlashcard != null) quizFlashcard.gameObject.SetActive(false);
 
+        // Düymə dinləyiciləri
         nextButton.onClick.AddListener(OnNextButtonClicked);
         if (backButton != null) backButton.onClick.AddListener(OnBackButtonClicked);
+        tokenCollectButton.onClick.AddListener(OnTokenCollected);
 
-        imReadyButton.onClick.AddListener(() =>
-        {
-            progressText.text = "";
-        });
-
+        // Məlumatı yüklə
         LoadData();
 
-        // 1-ci HİSSƏ: İNTRO BAŞLAYIR (OC_1 -> OC_2 -> OC_3)
-        DialogueManager.Instance.OnDialogueEnded += OnIntroFinished;
-        DialogueManager.Instance.StartDialogue(introDialogueID);
-    }
-
-    private void LoadData()
-    {
-        if (jsonFile != null)
+        // CASSANDRA: Bütün dialoqları yalnız oyuna girəndə 1 dəfə göstəririk
+        if (DialogueManager.Instance != null && !string.IsNullOrEmpty(introDialogueID))
         {
-            LevelData data = JsonUtility.FromJson<LevelData>(jsonFile.text);
-            allCards = data.cards;
+            DialogueManager.Instance.OnDialogueEnded += OnIntroFinished;
+            DialogueManager.Instance.StartDialogue(introDialogueID);
+        }
+        else
+        {
+            // Əgər dialoq yoxdursa, birbaşa başla
+            StartRound(GameRound.Round1_Learn);
         }
     }
 
     private void OnIntroFinished()
     {
-        DialogueManager.Instance.OnDialogueEnded -= OnIntroFinished;
-        gameUI.SetActive(true);
+        if (DialogueManager.Instance != null)
+            DialogueManager.Instance.OnDialogueEnded -= OnIntroFinished;
+
         StartRound(GameRound.Round1_Learn);
     }
-    public void removeProgressBar()
-    {
-        progressText.text = "";
-        backButton.gameObject.SetActive(false);
-    }
+
     private void StartRound(GameRound round)
     {
         currentRound = round;
         correctAnswers = 0;
 
-        // DƏYİŞİKLİK: Raund-a görə hansı kartın aktiv olacağını seçirik
-        if (currentRound == GameRound.Round1_Learn)
+        bool isLearn = (currentRound == GameRound.Round1_Learn);
+
+        learnFlashcard.gameObject.SetActive(isLearn);
+        quizFlashcard.gameObject.SetActive(!isLearn);
+        currentFlashcard = isLearn ? learnFlashcard : quizFlashcard;
+
+        if (roundImage != null && roundSprites.Length > (int)round)
         {
-            currentFlashcard = learnFlashcard;
-            if (quizFlashcard != null) quizFlashcard.gameObject.SetActive(false);
-        }
-        else
-        {
-            currentFlashcard = quizFlashcard;
-            if (learnFlashcard != null) learnFlashcard.gameObject.SetActive(false);
+            roundImage.sprite = roundSprites[(int)round];
         }
 
-        // Seçilmiş kartı aktiv edirik
-        currentFlashcard.gameObject.SetActive(true);
-
-        roundImage.sprite = roundSprites[(int)round];
-        if (currentRound == GameRound.Round1_Learn)
+        if (isLearn)
         {
             round1Index = 0;
             totalCardsInRound = allCards.Count;
@@ -134,7 +139,7 @@ public class OracleCardsManager : MonoBehaviour
         else
         {
             activeDeck = new List<VocabCard>(allCards);
-            ShuffleDeck(activeDeck);
+            ShuffleList(activeDeck);
             totalCardsInRound = activeDeck.Count;
         }
 
@@ -150,24 +155,28 @@ public class OracleCardsManager : MonoBehaviour
             return;
         }
 
-        if (currentRound == GameRound.Round1_Learn)
-            currentCardData = allCards[round1Index];
-        else
-            currentCardData = activeDeck[0];
+        currentCardData = (currentRound == GameRound.Round1_Learn) ? allCards[round1Index] : activeDeck[0];
 
-        Sprite cardImg = Resources.Load<Sprite>(currentCardData.imagePath);
-        AudioClip cardAudio = Resources.Load<AudioClip>(currentCardData.audioPath);
-        string targetTranslation = GetTranslation(currentCardData);
+        string targetTrans = GetTranslation(currentCardData);
+        Sprite img = Resources.Load<Sprite>(currentCardData.imagePath);
+        AudioClip audio = Resources.Load<AudioClip>(currentCardData.audioPath);
 
-        currentFlashcard.SetupCard(currentCardData.en, targetTranslation, cardImg, cardAudio, currentRound);
+        currentFlashcard.SetupCard(currentCardData.en, targetTrans, img, audio, currentRound);
+
+        // Cassandra: Round 2 və 3-də ingilis dili görünəndə audio çalınmalıdır
+        if (currentRound != GameRound.Round1_Learn && audio != null && englishWordSource != null)
+        {
+            englishWordSource.PlayOneShot(audio);
+        }
 
         if (currentRound == GameRound.Round1_Learn)
         {
             quizPanel.SetActive(false);
             flipButton.gameObject.SetActive(true);
-            imReadyButton.gameObject.SetActive(false);
+
             if (backButton != null) backButton.gameObject.SetActive(round1Index > 0);
             if (nextButton != null) nextButton.gameObject.SetActive(round1Index < allCards.Count - 1);
+
             if (round1Index == allCards.Count - 1)
             {
                 CheckRoundProgression();
@@ -177,35 +186,39 @@ public class OracleCardsManager : MonoBehaviour
         {
             flipButton.gameObject.SetActive(false);
             if (backButton != null) backButton.gameObject.SetActive(false);
-            SetupQuizRound(targetTranslation);
+            SetupQuizRound(targetTrans);
         }
     }
 
     private void SetupQuizRound(string correctTranslation)
     {
         quizPanel.SetActive(true);
-        nextButton.gameObject.SetActive(false);
+        if (nextButton != null) nextButton.gameObject.SetActive(false);
 
-        List<string> options = new List<string>();
-        string correctAnswer = currentRound == GameRound.Round2_Native ? correctTranslation : currentCardData.en;
-        options.Add(correctAnswer);
+        string correctAnswer = (currentRound == GameRound.Round2_Native) ? correctTranslation : currentCardData.en;
+        List<string> options = new List<string> { correctAnswer };
 
         while (options.Count < optionButtons.Length)
         {
             VocabCard randomCard = allCards[Random.Range(0, allCards.Count)];
-            string wrongAnswer = currentRound == GameRound.Round2_Native ? GetTranslation(randomCard) : randomCard.en;
-            if (!options.Contains(wrongAnswer)) options.Add(wrongAnswer);
+            string wrongAnswer = (currentRound == GameRound.Round2_Native) ? GetTranslation(randomCard) : randomCard.en;
+
+            if (!options.Contains(wrongAnswer))
+            {
+                options.Add(wrongAnswer);
+            }
         }
 
         ShuffleList(options);
 
         for (int i = 0; i < optionButtons.Length; i++)
         {
-            string answer = options[i];
-            optionTexts[i].text = answer.ToUpper();
+            string ans = options[i];
+            optionTexts[i].text = ans.ToUpper();
             optionButtons[i].interactable = true;
+
             optionButtons[i].onClick.RemoveAllListeners();
-            optionButtons[i].onClick.AddListener(() => OnOptionSelected(answer, correctAnswer));
+            optionButtons[i].onClick.AddListener(() => OnOptionSelected(ans, correctAnswer));
         }
     }
 
@@ -213,12 +226,18 @@ public class OracleCardsManager : MonoBehaviour
     {
         foreach (var btn in optionButtons) btn.interactable = false;
 
-        if (selectedAnswer == correctAnswer)
+        bool isCorrect = (selectedAnswer == correctAnswer);
+
+        // Cassandra: Mika Feedback
+        if (mikaFeedbackSource != null)
+        {
+            mikaFeedbackSource.PlayOneShot(isCorrect ? mikaCorrectClip : mikaIncorrectClip);
+        }
+
+        if (isCorrect)
         {
             correctAnswers++;
             activeDeck.RemoveAt(0);
-            if (lampyAnimator != null) lampyAnimator.SetTrigger("Happy");
-            if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(SoundType.Correct);
         }
         else
         {
@@ -226,11 +245,11 @@ public class OracleCardsManager : MonoBehaviour
             VocabCard temp = activeDeck[0];
             activeDeck.RemoveAt(0);
             activeDeck.Add(temp);
-            if (lampyAnimator != null) lampyAnimator.SetTrigger("Sad");
         }
 
         currentFlashcard.FlipCard();
         UpdateProgressBar();
+
         StartCoroutine(WaitAndShowNextCard());
     }
 
@@ -240,28 +259,124 @@ public class OracleCardsManager : MonoBehaviour
         ShowNextCard();
     }
 
-    public void OnCardFlipped()
+    private void CheckRoundProgression()
     {
-        //if (currentRound == GameRound.Round1_Learn)
-        //{
-        //    if (round1Index == allCards.Count - 1)
-        //    {
-        //        CheckRoundProgression();
-        //    }
-        //}
+        if (currentRound == GameRound.Round1_Learn)
+        {
+            ShowReadyScreen(GameRound.Round2_Native);
+        }
+        else if (currentRound == GameRound.Round2_Native)
+        {
+            // DÜZƏLİŞ: Arada dialoq yoxdur, birbaşa Round 3-ə keçir!
+            StartRound(GameRound.Round3_English);
+        }
+        else
+        {
+            // Bütün raundlar bitdi -> Token Animasiyası
+            StartCoroutine(TokenObtainedSequence());
+        }
+    }
+
+    private void ShowReadyScreen(GameRound nextRound)
+    {
+        quizPanel.SetActive(false);
+        imReadyButton.gameObject.SetActive(true);
+        imReadyButton.onClick.RemoveAllListeners();
+
+        imReadyButton.onClick.AddListener(() => {
+            imReadyButton.gameObject.SetActive(false);
+            if (currentFlashcard != null) currentFlashcard.gameObject.SetActive(false);
+
+            if (nextRound == GameRound.Round2_Native)
+            {
+                // DÜZƏLİŞ: Dialoqsuz birbaşa Round 2-ni başladır!
+                StartRound(GameRound.Round2_Native);
+            }
+        });
+    }
+
+    // --- CASSANDRA'S POLISH PASS: TOKEN SEQUENCE ---
+    private IEnumerator TokenObtainedSequence()
+    {
+        if (currentFlashcard != null) currentFlashcard.gameObject.SetActive(false);
+
+        if (blurOverlay != null)
+        {
+            blurOverlay.gameObject.SetActive(true);
+            blurOverlay.DOFade(1, 0.8f);
+        }
+
+        yield return new WaitForSeconds(0.8f);
+
+        if (mikaFeedbackSource != null && tokenGotClip != null)
+        {
+            mikaFeedbackSource.PlayOneShot(tokenGotClip);
+        }
+        if (tokenSign != null) tokenSign.SetActive(true);
+
+        if (tokenIcon != null)
+        {
+            tokenIcon.DOScale(1.2f, 0.6f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine);
+        }
+    }
+
+    private void OnTokenCollected()
+    {
+        if (mikaFeedbackSource != null && tokenTouchClip != null)
+        {
+            mikaFeedbackSource.PlayOneShot(tokenTouchClip);
+        }
+
+        if (tokenIcon != null) tokenIcon.DOKill();
+
+        gameData.tokens++;
+        SaveSystem.Save(gameData);
+
+        if (tokenSign != null) tokenSign.SetActive(false);
+
+        // DÜZƏLİŞ: Oyun bitəndə outro dialoqu yoxdur, birbaşa Map-ə qayıdır!
+        ReturnToMap();
+    }
+
+    private void ReturnToMap()
+    {
+        if (blurOverlay != null)
+        {
+            blurOverlay.DOFade(0, 0.3f).OnComplete(() => SceneManager.LoadScene("MAP"));
+        }
+        else
+        {
+            SceneManager.LoadScene("MAP");
+        }
+    }
+
+    // --- KÖMƏKÇİ METODLAR ---
+    private void UpdateProgressBar()
+    {
+        if (progressBar != null && totalCardsInRound > 0)
+        {
+            progressBar.value = (float)correctAnswers / totalCardsInRound;
+            if (progressText != null) progressText.text = $"{correctAnswers}/{totalCardsInRound}";
+        }
+    }
+
+    private void LoadData()
+    {
+        if (jsonFile != null)
+        {
+            LevelData data = JsonUtility.FromJson<LevelData>(jsonFile.text);
+            allCards = data.cards;
+        }
     }
 
     private void OnNextButtonClicked()
     {
-        if (currentRound == GameRound.Round1_Learn)
+        if (currentRound == GameRound.Round1_Learn && round1Index < allCards.Count - 1)
         {
-            if (round1Index < allCards.Count - 1)
-            {
-                round1Index++;
-                correctAnswers = Mathf.Max(correctAnswers, round1Index);
-                UpdateProgressBar();
-                ShowNextCard();
-            }
+            round1Index++;
+            correctAnswers = Mathf.Max(correctAnswers, round1Index);
+            UpdateProgressBar();
+            ShowNextCard();
         }
     }
 
@@ -274,90 +389,9 @@ public class OracleCardsManager : MonoBehaviour
         }
     }
 
-    private void CheckRoundProgression()
-    {
-
-        if (currentRound == GameRound.Round1_Learn)
-        {
-            ShowReadyScreen(GameRound.Round2_Native);
-        }
-        else if (currentRound == GameRound.Round2_Native)
-        {
-            StartRound(GameRound.Round3_English);
-        }
-        else
-        {
-            FinishGame();
-        }
-    }
-
-    private void ShowReadyScreen(GameRound nextRound)
-    {
-        quizPanel.SetActive(false);
-
-        imReadyButton.gameObject.SetActive(true);
-        imReadyButton.onClick.RemoveAllListeners();
-        imReadyButton.onClick.AddListener(() => {
-            flipButton.gameObject.SetActive(false);
-            imReadyButton.gameObject.SetActive(false);
-
-            // DƏYİŞİKLİK: Dialoq gedən vaxt kartın ekranda qalmaması üçün onu gizlədirik
-            if (currentFlashcard != null) currentFlashcard.gameObject.SetActive(false);
-
-            if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(SoundType.Click);
-
-            if (nextRound == GameRound.Round2_Native)
-            {
-                DialogueManager.Instance.OnDialogueEnded += OnMidDialogueFinished;
-                DialogueManager.Instance.StartDialogue(midDialogueID);
-            }
-            else
-            {
-                StartRound(nextRound);
-            }
-        });
-    }
-
-    private void OnMidDialogueFinished()
-    {
-        DialogueManager.Instance.OnDialogueEnded -= OnMidDialogueFinished;
-        StartRound(GameRound.Round2_Native);
-    }
-
-    private void UpdateProgressBar()
-    {
-        if (progressBar != null && totalCardsInRound > 0)
-        {
-            progressText.text = $"{correctAnswers + 1}/{totalCardsInRound}";
-        }
-    }
-
-    private void FinishGame()
-    {
-        if (currentFlashcard != null) currentFlashcard.gameObject.SetActive(false);
-
-        PlayerPrefs.SetInt("Tokens", PlayerPrefs.GetInt("Tokens", 0) + 1);
-        int currentLevelNumber = 1;
-        int unlocked = PlayerPrefs.GetInt("UnlockedLevel", 1);
-        if (currentLevelNumber >= unlocked)
-        {
-            PlayerPrefs.SetInt("UnlockedLevel", currentLevelNumber + 1);
-        }
-        PlayerPrefs.Save();
-
-        DialogueManager.Instance.OnDialogueEnded += OnOutroFinished;
-        DialogueManager.Instance.StartDialogue(outroDialogueID);
-    }
-
-    private void OnOutroFinished()
-    {
-        DialogueManager.Instance.OnDialogueEnded -= OnOutroFinished;
-        GameManager.Instance.OpenScene((int)Scenes.MAP);
-    }
-
     private string GetTranslation(VocabCard item)
     {
-        Lang currentLang = DialogueManager.Instance.selectedLanguage;
+        Lang currentLang = (Lang)gameData.selectedLanguage;
         switch (currentLang)
         {
             case Lang.ES: return item.es;
@@ -367,22 +401,11 @@ public class OracleCardsManager : MonoBehaviour
         }
     }
 
-    private void ShuffleDeck(List<VocabCard> list)
+    private void ShuffleList<T>(List<T> list)
     {
         for (int i = 0; i < list.Count; i++)
         {
-            VocabCard temp = list[i];
-            int randomIndex = Random.Range(i, list.Count);
-            list[i] = list[randomIndex];
-            list[randomIndex] = temp;
-        }
-    }
-
-    private void ShuffleList(List<string> list)
-    {
-        for (int i = 0; i < list.Count; i++)
-        {
-            string temp = list[i];
+            T temp = list[i];
             int randomIndex = Random.Range(i, list.Count);
             list[i] = list[randomIndex];
             list[randomIndex] = temp;

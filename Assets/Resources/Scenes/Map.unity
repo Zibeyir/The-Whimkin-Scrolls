@@ -709,6 +709,17 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 251018348}
   m_CullTransparentMesh: 1
+--- !u!114 &269770650 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5487526748115983665, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+  m_PrefabInstance: {fileID: 5838062445102589517}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &275410042
 GameObject:
   m_ObjectHideFlags: 0
@@ -1319,6 +1330,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 5519575999868780693, guid: 10638e6746d538e4dab9a4c0f17e15fe, type: 3}
   m_PrefabInstance: {fileID: 2112413186}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &626918797 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8621018377839493725, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+  m_PrefabInstance: {fileID: 5838062445102589517}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &689669749
 GameObject:
   m_ObjectHideFlags: 0
@@ -2720,6 +2742,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8578add36d31eeb43bb3a8134f384514, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Fragment
+--- !u!114 &1212691171 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2128251426632608724, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+  m_PrefabInstance: {fileID: 5838062445102589517}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1249374449
 GameObject:
   m_ObjectHideFlags: 0
@@ -4067,6 +4100,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 818dcac7ae08906439d39c0a199ba747, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!82 &1859617301 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 1752151973219358034, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+  m_PrefabInstance: {fileID: 5838062445102589517}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1903257459
 GameObject:
   m_ObjectHideFlags: 0
@@ -4583,6 +4621,17 @@ MonoBehaviour:
   blurCG: {fileID: 546122095}
   fadeDuration: 0.5
   startDelay: 2
+--- !u!114 &1932727344 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8568628068156432001, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+  m_PrefabInstance: {fileID: 5838062445102589517}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1934355745
 GameObject:
   m_ObjectHideFlags: 0
@@ -10877,6 +10926,38 @@ PrefabInstance:
       propertyPath: dialogueCSV
       value: 
       objectReference: {fileID: 4900000, guid: a9038b17d6f03ef4fa6d3820c30f6209, type: 3}
+    - target: {fileID: 2255200289597908318, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: voiceSource
+      value: 
+      objectReference: {fileID: 1859617301}
+    - target: {fileID: 2255200289597908318, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: backgroundMusic
+      value: 
+      objectReference: {fileID: 709999003}
+    - target: {fileID: 2255200289597908318, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: choiceTexts.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2255200289597908318, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: choiceButtons.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2255200289597908318, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: 'choiceTexts.Array.data[0]'
+      value: 
+      objectReference: {fileID: 626918797}
+    - target: {fileID: 2255200289597908318, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: 'choiceTexts.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1932727344}
+    - target: {fileID: 2255200289597908318, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: 'choiceButtons.Array.data[0]'
+      value: 
+      objectReference: {fileID: 269770650}
+    - target: {fileID: 2255200289597908318, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: 'choiceButtons.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1212691171}
     - target: {fileID: 2258340212914583004, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
       propertyPath: m_Enabled
       value: 0
