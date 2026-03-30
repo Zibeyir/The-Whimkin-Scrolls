@@ -2,7 +2,7 @@ fileFormatVersion: 2
 guid: 7ea42e1917460ae4e8a2c3d364a3dad2
 AudioImporter:
   externalObjects: {}
-  serializedVersion: 7
+  serializedVersion: 8
   defaultSettings:
     serializedVersion: 2
     loadType: 0

@@ -12,9 +12,8 @@ public class OracleCardsManager : MonoBehaviour
     public static OracleCardsManager Instance;
 
     [Header("UI & Flashcards")]
-    public Flashcard learnFlashcard;
-    public Flashcard quizFlashcard;
-    private Flashcard currentFlashcard;
+    // DÜZƏLİŞ: Artıq yalnız bir kart var, hər üç raundda bu istifadə olunacaq
+    public Flashcard flashcard;
     public GameObject gameUI;
     public GameObject quizPanel;
     public CanvasGroup blurOverlay;
@@ -27,8 +26,8 @@ public class OracleCardsManager : MonoBehaviour
     [Header("Audio")]
     public AudioSource mikaFeedbackSource;
     public AudioSource englishWordSource;
-    public AudioClip mikaCorrectClip;
-    public AudioClip mikaIncorrectClip;
+    public AudioClip[] mikaCorrectClips;
+    public AudioClip[] mikaIncorrectClips;
     public AudioClip tokenGotClip;
     public AudioClip tokenTouchClip;
 
@@ -83,8 +82,7 @@ public class OracleCardsManager : MonoBehaviour
             blurOverlay.gameObject.SetActive(false);
         }
 
-        if (learnFlashcard != null) learnFlashcard.gameObject.SetActive(false);
-        if (quizFlashcard != null) quizFlashcard.gameObject.SetActive(false);
+        if (flashcard != null) flashcard.gameObject.SetActive(false);
 
         // Düymə dinləyiciləri
         nextButton.onClick.AddListener(OnNextButtonClicked);
@@ -118,13 +116,12 @@ public class OracleCardsManager : MonoBehaviour
     private void StartRound(GameRound round)
     {
         currentRound = round;
-        correctAnswers = 0;
+        correctAnswers = 1;
 
         bool isLearn = (currentRound == GameRound.Round1_Learn);
 
-        learnFlashcard.gameObject.SetActive(isLearn);
-        quizFlashcard.gameObject.SetActive(!isLearn);
-        currentFlashcard = isLearn ? learnFlashcard : quizFlashcard;
+        // DÜZƏLİŞ: Artıq sadəcə 1 kart var, onu aktivləşdiririk
+        flashcard.gameObject.SetActive(true);
 
         if (roundImage != null && roundSprites.Length > (int)round)
         {
@@ -161,7 +158,8 @@ public class OracleCardsManager : MonoBehaviour
         Sprite img = Resources.Load<Sprite>(currentCardData.imagePath);
         AudioClip audio = Resources.Load<AudioClip>(currentCardData.audioPath);
 
-        currentFlashcard.SetupCard(currentCardData.en, targetTrans, img, audio, currentRound);
+        // DÜZƏLİŞ: Tək kartı konfiqurasiya edirik
+        flashcard.SetupCard(currentCardData.en, targetTrans, img, audio, currentRound);
 
         // Cassandra: Round 2 və 3-də ingilis dili görünəndə audio çalınmalıdır
         if (currentRound != GameRound.Round1_Learn && audio != null && englishWordSource != null)
@@ -231,7 +229,7 @@ public class OracleCardsManager : MonoBehaviour
         // Cassandra: Mika Feedback
         if (mikaFeedbackSource != null)
         {
-            mikaFeedbackSource.PlayOneShot(isCorrect ? mikaCorrectClip : mikaIncorrectClip);
+            mikaFeedbackSource.PlayOneShot(isCorrect ? mikaCorrectClips[Random.Range(0, mikaCorrectClips.Length)] : mikaIncorrectClips[Random.Range(0, mikaIncorrectClips.Length)]);
         }
 
         if (isCorrect)
@@ -247,7 +245,8 @@ public class OracleCardsManager : MonoBehaviour
             activeDeck.Add(temp);
         }
 
-        currentFlashcard.FlipCard();
+        // DÜZƏLİŞ: Tək kartı çeviririk
+        flashcard.FlipCard();
         UpdateProgressBar();
 
         StartCoroutine(WaitAndShowNextCard());
@@ -255,7 +254,7 @@ public class OracleCardsManager : MonoBehaviour
 
     private IEnumerator WaitAndShowNextCard()
     {
-        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForSeconds(2.2f);
         ShowNextCard();
     }
 
@@ -285,7 +284,7 @@ public class OracleCardsManager : MonoBehaviour
 
         imReadyButton.onClick.AddListener(() => {
             imReadyButton.gameObject.SetActive(false);
-            if (currentFlashcard != null) currentFlashcard.gameObject.SetActive(false);
+            if (flashcard != null) flashcard.gameObject.SetActive(false);
 
             if (nextRound == GameRound.Round2_Native)
             {
@@ -298,7 +297,7 @@ public class OracleCardsManager : MonoBehaviour
     // --- CASSANDRA'S POLISH PASS: TOKEN SEQUENCE ---
     private IEnumerator TokenObtainedSequence()
     {
-        if (currentFlashcard != null) currentFlashcard.gameObject.SetActive(false);
+        if (flashcard != null) flashcard.gameObject.SetActive(false);
 
         if (blurOverlay != null)
         {
@@ -335,6 +334,11 @@ public class OracleCardsManager : MonoBehaviour
         if (tokenSign != null) tokenSign.SetActive(false);
 
         // DÜZƏLİŞ: Oyun bitəndə outro dialoqu yoxdur, birbaşa Map-ə qayıdır!
+        StartCoroutine(ReturntoMapI());
+    }
+    IEnumerator ReturntoMapI()
+    {
+        yield return new WaitForSeconds(0.5f);
         ReturnToMap();
     }
 
@@ -346,7 +350,7 @@ public class OracleCardsManager : MonoBehaviour
         }
         else
         {
-            SceneManager.LoadScene("MAP");
+            GameManager.Instance.OpenScene((int)Scenes.MAP);
         }
     }
 

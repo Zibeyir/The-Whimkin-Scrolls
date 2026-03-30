@@ -11124,7 +11124,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8568628068156432001, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
       propertyPath: m_VerticalAlignment
-      value: 256
+      value: 512
       objectReference: {fileID: 0}
     - target: {fileID: 8568628068156432001, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
       propertyPath: m_HorizontalAlignment
@@ -11172,7 +11172,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8621018377839493725, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
       propertyPath: m_VerticalAlignment
-      value: 256
+      value: 512
       objectReference: {fileID: 0}
     - target: {fileID: 8621018377839493725, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
       propertyPath: m_HorizontalAlignment

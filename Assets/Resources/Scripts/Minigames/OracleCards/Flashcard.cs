@@ -46,25 +46,34 @@ public class Flashcard : MonoBehaviour
             if (frontImage != null) { frontImage.gameObject.SetActive(true); frontImage.sprite = img; }
             if (frontText != null) frontText.text = en.ToUpper();
             if (gemstoneIcon != null) gemstoneIcon.SetActive(true);
+
+            // Arxa tərəf: Tərcümə və İngiliscə
+            if (englishText != null) { englishText.gameObject.SetActive(true); englishText.text = en.ToUpper(); }
+            if (translationText != null) { translationText.gameObject.SetActive(true); translationText.text = trans.ToUpper(); }
         }
         else if (round == GameRound.Round2_Native)
         {
             if (frontImage != null) { frontImage.gameObject.SetActive(true); frontImage.sprite = img; }
             if (frontText != null) frontText.text = en.ToUpper();
             if (gemstoneIcon != null) gemstoneIcon.SetActive(false);
+
             cardAudioSource.Stop();
             cardAudioSource.PlayOneShot(currentAudio);
+
+            // Arxa tərəf (Cavab): Yalnız Tərcümə sözü görünsün (İngiliscəyə ehtiyac yoxdur, çünki öndə idi)
+            if (englishText != null) englishText.gameObject.SetActive(false);
+            if (translationText != null) { translationText.gameObject.SetActive(true); translationText.text = trans.ToUpper(); }
         }
         else // Round3_English
         {
             if (frontImage != null) { frontImage.gameObject.SetActive(true); frontImage.sprite = img; }
-            if (frontText != null) frontText.text = trans.ToUpper();
+            if (frontText != null) frontText.text = trans.ToUpper(); // Ön tərəf xarici dildə
             if (gemstoneIcon != null) gemstoneIcon.SetActive(false);
-        }
 
-        // Arxa üz həmişə hər iki sözü göstərir
-        if (englishText != null) englishText.text = en.ToUpper();
-        if (translationText != null) translationText.text = trans.ToUpper();
+            // Arxa tərəf (Cavab): Yalnız İngiliscə söz görünsün
+            if (englishText != null) { englishText.gameObject.SetActive(true); translationText.text = en.ToUpper(); }
+            //if (translationText != null) translationText.gameObject.SetActive(false);
+        }
 
         // Round 1-də kart ekrana gələn kimi səsi oxut
         if (round == GameRound.Round1_Learn) PlayPronunciation();
@@ -92,8 +101,10 @@ public class Flashcard : MonoBehaviour
             backFace.SetActive(isFlipped);
 
             // Arxa tərəf açılanda səsi təkrar çal
-            if (isFlipped && currentRound != GameRound.Round2_Native) PlayPronunciation();
+            if (!isFlipped && currentRound == GameRound.Round1_Learn) PlayPronunciation();
             else if(!isFlipped && currentRound == GameRound.Round2_Native) PlayPronunciation();
+            else if (!isFlipped && currentRound == GameRound.Round3_English) PlayPronunciation();
+
             transform.DOScaleX(1, 0.2f).SetEase(Ease.OutQuad).OnComplete(() =>
             {
                 isAnimating = false;
