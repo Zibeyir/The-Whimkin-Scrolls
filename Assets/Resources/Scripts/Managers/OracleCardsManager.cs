@@ -12,7 +12,6 @@ public class OracleCardsManager : MonoBehaviour
     public static OracleCardsManager Instance;
 
     [Header("UI & Flashcards")]
-    // DÜZƏLİŞ: Artıq yalnız bir kart var, hər üç raundda bu istifadə olunacaq
     public Flashcard flashcard;
     public GameObject gameUI;
     public GameObject quizPanel;
@@ -23,13 +22,19 @@ public class OracleCardsManager : MonoBehaviour
     public RectTransform tokenIcon;
     public Button tokenCollectButton;
 
-    [Header("Audio")]
+    [Header("Audio - Mika")]
     public AudioSource mikaFeedbackSource;
     public AudioSource englishWordSource;
     public AudioClip[] mikaCorrectClips;
     public AudioClip[] mikaIncorrectClips;
     public AudioClip tokenGotClip;
     public AudioClip tokenTouchClip;
+
+    [Header("Audio & Anim - Lampy")]
+    public Animator lampyAnimator;         // YENİ: Lampy-nin animatoru (Happy/Sad üçün)
+    public AudioSource lampyAudioSource;   // YENİ: Lampy-nin səsləri üçün
+    public AudioClip[] lampyHappyClips;    // YENİ: Lampy sevinəndə
+    public AudioClip[] lampySadClips;      // YENİ: Lampy pis olanda
 
     [Header("Controls")]
     public Button nextButton;
@@ -45,11 +50,8 @@ public class OracleCardsManager : MonoBehaviour
 
     [Header("Data")]
     public TextAsset jsonFile;
-    // CASSANDRA: "Show all dialogues at the beginning". 
-    // Yalnız Intro istifadə olunacaq, Raund aralarında dialoq olmayacaq.
     public string introDialogueID = "OC_1";
 
-    // Daxili Dəyişənlər
     private List<VocabCard> allCards = new List<VocabCard>();
     private List<VocabCard> activeDeck = new List<VocabCard>();
     private PlayerData gameData;
@@ -68,7 +70,6 @@ public class OracleCardsManager : MonoBehaviour
 
     void Start()
     {
-        // UI Başlanğıc vəziyyəti
         gameUI.SetActive(true);
         quizPanel.SetActive(false);
         imReadyButton.gameObject.SetActive(false);
@@ -84,15 +85,12 @@ public class OracleCardsManager : MonoBehaviour
 
         if (flashcard != null) flashcard.gameObject.SetActive(false);
 
-        // Düymə dinləyiciləri
         nextButton.onClick.AddListener(OnNextButtonClicked);
         if (backButton != null) backButton.onClick.AddListener(OnBackButtonClicked);
         tokenCollectButton.onClick.AddListener(OnTokenCollected);
 
-        // Məlumatı yüklə
         LoadData();
 
-        // CASSANDRA: Bütün dialoqları yalnız oyuna girəndə 1 dəfə göstəririk
         if (DialogueManager.Instance != null && !string.IsNullOrEmpty(introDialogueID))
         {
             DialogueManager.Instance.OnDialogueEnded += OnIntroFinished;
@@ -100,7 +98,6 @@ public class OracleCardsManager : MonoBehaviour
         }
         else
         {
-            // Əgər dialoq yoxdursa, birbaşa başla
             StartRound(GameRound.Round1_Learn);
         }
     }
@@ -116,11 +113,8 @@ public class OracleCardsManager : MonoBehaviour
     private void StartRound(GameRound round)
     {
         currentRound = round;
-        correctAnswers = 1;
-
         bool isLearn = (currentRound == GameRound.Round1_Learn);
 
-        // DÜZƏLİŞ: Artıq sadəcə 1 kart var, onu aktivləşdiririk
         flashcard.gameObject.SetActive(true);
 
         if (roundImage != null && roundSprites.Length > (int)round)
@@ -132,12 +126,14 @@ public class OracleCardsManager : MonoBehaviour
         {
             round1Index = 0;
             totalCardsInRound = allCards.Count;
+            correctAnswers = 1; // Raund 1: 1-ci kartdan (1/11) başlayır
         }
         else
         {
             activeDeck = new List<VocabCard>(allCards);
             ShuffleList(activeDeck);
             totalCardsInRound = activeDeck.Count;
+            correctAnswers = 0; // Quiz Raundları: 0-dan (0/11) başlayır
         }
 
         UpdateProgressBar();
@@ -158,10 +154,8 @@ public class OracleCardsManager : MonoBehaviour
         Sprite img = Resources.Load<Sprite>(currentCardData.imagePath);
         AudioClip audio = Resources.Load<AudioClip>(currentCardData.audioPath);
 
-        // DÜZƏLİŞ: Tək kartı konfiqurasiya edirik
         flashcard.SetupCard(currentCardData.en, targetTrans, img, audio, currentRound);
 
-        // Cassandra: Round 2 və 3-də ingilis dili görünəndə audio çalınmalıdır
         if (currentRound != GameRound.Round1_Learn && audio != null && englishWordSource != null)
         {
             englishWordSource.PlayOneShot(audio);
@@ -173,12 +167,9 @@ public class OracleCardsManager : MonoBehaviour
             flipButton.gameObject.SetActive(true);
 
             if (backButton != null) backButton.gameObject.SetActive(round1Index > 0);
-            if (nextButton != null) nextButton.gameObject.SetActive(round1Index < allCards.Count - 1);
 
-            if (round1Index == allCards.Count - 1)
-            {
-                CheckRoundProgression();
-            }
+            // DÜZƏLİŞ 2: Next düyməsi həmişə aktiv qalır, avtomatik "CheckRoundProgression" ləğv edildi.
+            if (nextButton != null) nextButton.gameObject.SetActive(true);
         }
         else
         {
@@ -226,26 +217,44 @@ public class OracleCardsManager : MonoBehaviour
 
         bool isCorrect = (selectedAnswer == correctAnswer);
 
-        // Cassandra: Mika Feedback
-        if (mikaFeedbackSource != null)
-        {
-            mikaFeedbackSource.PlayOneShot(isCorrect ? mikaCorrectClips[Random.Range(0, mikaCorrectClips.Length)] : mikaIncorrectClips[Random.Range(0, mikaIncorrectClips.Length)]);
-        }
-
+        // --- CASSANDRA: Mika & Lampy Feedback ---
         if (isCorrect)
         {
-            correctAnswers++;
+            // Mika (Happy)
+            if (mikaFeedbackSource != null && mikaCorrectClips.Length > 0)
+                mikaFeedbackSource.PlayOneShot(mikaCorrectClips[Random.Range(0, mikaCorrectClips.Length)]);
+
+            // Lampy (Happy)
+            if (lampyAnimator != null) lampyAnimator.SetTrigger("Happy");
+            if (lampyAudioSource != null && lampyHappyClips.Length > 0)
+                lampyAudioSource.PlayOneShot(lampyHappyClips[Random.Range(0, lampyHappyClips.Length)]);
+
+            // Düz tapıldısa, kartı göyərtədən tamamilə sil
             activeDeck.RemoveAt(0);
         }
         else
         {
-            correctAnswers = Mathf.Max(0, correctAnswers - 1);
+            // Mika (Sad/Incorrect)
+            if (mikaFeedbackSource != null && mikaIncorrectClips.Length > 0)
+                mikaFeedbackSource.PlayOneShot(mikaIncorrectClips[Random.Range(0, mikaIncorrectClips.Length)]);
+
+            // Lampy (Sad)
+            if (lampyAnimator != null) lampyAnimator.SetTrigger("Sad");
+            if (lampyAudioSource != null && lampySadClips.Length > 0)
+                lampyAudioSource.PlayOneShot(lampySadClips[Random.Range(0, lampySadClips.Length)]);
+
+            // Səhv tapıldısa, kartı göyərtənin ən sonuna at
             VocabCard temp = activeDeck[0];
             activeDeck.RemoveAt(0);
             activeDeck.Add(temp);
         }
+        // ------------------------------------------
 
-        // DÜZƏLİŞ: Tək kartı çeviririk
+        // YENİ VƏ TƏMİZ DÜZƏLİŞ: 
+        // Sayğac həmişə (Ümumi Kartlar - Qalan Kartlar) düsturu ilə hesablanır!
+        // Nə qədər səhv etsən də, sayğac xarab olmayacaq.
+        correctAnswers = totalCardsInRound - activeDeck.Count;
+
         flashcard.FlipCard();
         UpdateProgressBar();
 
@@ -266,12 +275,10 @@ public class OracleCardsManager : MonoBehaviour
         }
         else if (currentRound == GameRound.Round2_Native)
         {
-            // DÜZƏLİŞ: Arada dialoq yoxdur, birbaşa Round 3-ə keçir!
             StartRound(GameRound.Round3_English);
         }
         else
         {
-            // Bütün raundlar bitdi -> Token Animasiyası
             StartCoroutine(TokenObtainedSequence());
         }
     }
@@ -288,13 +295,11 @@ public class OracleCardsManager : MonoBehaviour
 
             if (nextRound == GameRound.Round2_Native)
             {
-                // DÜZƏLİŞ: Dialoqsuz birbaşa Round 2-ni başladır!
                 StartRound(GameRound.Round2_Native);
             }
         });
     }
 
-    // --- CASSANDRA'S POLISH PASS: TOKEN SEQUENCE ---
     private IEnumerator TokenObtainedSequence()
     {
         if (flashcard != null) flashcard.gameObject.SetActive(false);
@@ -333,9 +338,9 @@ public class OracleCardsManager : MonoBehaviour
 
         if (tokenSign != null) tokenSign.SetActive(false);
 
-        // DÜZƏLİŞ: Oyun bitəndə outro dialoqu yoxdur, birbaşa Map-ə qayıdır!
         StartCoroutine(ReturntoMapI());
     }
+
     IEnumerator ReturntoMapI()
     {
         yield return new WaitForSeconds(0.5f);
@@ -354,7 +359,6 @@ public class OracleCardsManager : MonoBehaviour
         }
     }
 
-    // --- KÖMƏKÇİ METODLAR ---
     private void UpdateProgressBar()
     {
         if (progressBar != null && totalCardsInRound > 0)
@@ -375,27 +379,36 @@ public class OracleCardsManager : MonoBehaviour
 
     private void OnNextButtonClicked()
     {
-        if (currentRound == GameRound.Round1_Learn && round1Index < allCards.Count - 1)
+        if (currentRound == GameRound.Round1_Learn)
         {
-            round1Index++;
-            correctAnswers = Mathf.Max(correctAnswers, round1Index);
-            UpdateProgressBar();
-            ShowNextCard();
+            if (round1Index < allCards.Count - 1)
+            {
+                // Əgər hələ son kart deyilsə, normal şəkildə sonrakına keç
+                round1Index++;
+                correctAnswers = round1Index + 1;
+                UpdateProgressBar();
+                ShowNextCard();
+            }
+            else if (round1Index == allCards.Count - 1)
+            {
+                // DÜZƏLİŞ 3: Oyunçu sonuncu (11-ci) kartdadırsa və Next-ə basırsa, artıq bitir!
+                CheckRoundProgression();
+            }
         }
     }
-
     private void OnBackButtonClicked()
     {
         if (currentRound == GameRound.Round1_Learn && round1Index > 0)
         {
             round1Index--;
+            correctAnswers = round1Index + 1;
+            UpdateProgressBar();
             ShowNextCard();
         }
     }
 
     private string GetTranslation(VocabCard item)
     {
-        // DÜZƏLİŞ: SaveSystem test üçün sönülü olduğundan, dili birbaşa PlayerPrefs-dən oxuyuruq
         int langIndex = PlayerPrefs.GetInt("SelectedLanguage", (int)Lang.ES);
         Lang currentLang = (Lang)langIndex;
 

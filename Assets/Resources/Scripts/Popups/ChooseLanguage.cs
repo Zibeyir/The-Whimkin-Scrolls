@@ -33,6 +33,7 @@ public class ChooseLanguage : MonoBehaviour
                 //TODO configure new lang
                 break;
         }
+        PlayerPrefs.SetInt("SelectedLanguage", lang);
 
         if (TutorialSelectLanguage)
         {
