@@ -250,7 +250,8 @@ public class DialogueManager : MonoBehaviour
 
         if (GameManager.Instance != null && GameManager.Instance.Locks.Count > 0)
             GameManager.Instance.Locks[0].SetActive(false);
-
+        if(LampyMap.Instance != null)
+            LampyMap.Instance.FlyToPoint(1); // Mika ilə görüşdən sonra Lampy Mika-nın yanına uçsun
         PlayerPrefs.SetInt("DialogueFace", 1);
         PlayerPrefs.Save();
 

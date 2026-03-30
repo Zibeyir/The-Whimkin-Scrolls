@@ -395,7 +395,10 @@ public class OracleCardsManager : MonoBehaviour
 
     private string GetTranslation(VocabCard item)
     {
-        Lang currentLang = (Lang)gameData.selectedLanguage;
+        // DÜZƏLİŞ: SaveSystem test üçün sönülü olduğundan, dili birbaşa PlayerPrefs-dən oxuyuruq
+        int langIndex = PlayerPrefs.GetInt("SelectedLanguage", (int)Lang.ES);
+        Lang currentLang = (Lang)langIndex;
+
         switch (currentLang)
         {
             case Lang.ES: return item.es;

@@ -57,6 +57,7 @@ public class GameManager : MonoBehaviour
     {
         if (!Locks[0].activeSelf)
         {
+
             currentScene = (Scenes)2;
             StartCoroutine(FadeIn(2));
         }

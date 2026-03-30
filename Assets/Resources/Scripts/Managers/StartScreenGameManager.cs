@@ -33,10 +33,12 @@ public class StartScreenGameManager : MonoBehaviour
         // Əgər oyunçu artıq hər şeyi seçibsə (SetupComplete yoxlanışı)
         if (PlayerPrefs.HasKey("IsSetupComplete") && PlayerPrefs.GetInt("IsSetupComplete") == 10)
         {
+
             SkipSetup();
         }
         else
         {
+            LampyMap.Instance.FlyToPoint(0);
             // Seçim edilməyibsə, təyin olunan saniyə qədər gözlə və başla
             HideAllInstant();
             DOVirtual.DelayedCall(startDelay, () => {
