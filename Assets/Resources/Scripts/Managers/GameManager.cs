@@ -1,115 +1,110 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
-
-public class GameManagerData
-{
-    public bool firstTime;
-}
 
 public class GameManager : MonoBehaviour
 {
-    //Singleton
     public static GameManager Instance { get; private set; }
 
-    // save system
-    public bool firstTime;
-
-
-    // scenes and fader
     public Scenes currentScene;
     [SerializeField] CanvasGroup canvasGroup;
     [SerializeField] float fadeDuration = 3.0f;
     [SerializeField] public List<GameObject> Locks;
 
+    private PlayerData currentData;
+
     private void Awake()
     {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(this);
-        }
-        else
-        {
-            Instance = this;
-        }
+        if (Instance != null && Instance != this) Destroy(this);
+        else Instance = this;
     }
 
     void Start()
     {
         FadeOut();
+        currentData = SaveSystem.Load();
 
-        //JSONManager.Instance.LoadGameData(); //TODO quitar comentario cuando el sistema de guardado funcione
+        if (!currentData.hasSeenIntro) return;
+
+        if (currentData.isWorkshopUnlocked)
+        {
+            if (Locks.Count > 0) Locks[0].SetActive(false);
+            if (LampyMap.Instance != null) LampyMap.Instance.FlyToPoint(1);
+        }
+        else
+        {
+            // DÜZƏLİŞ: Artıq avtomatik dialoq gəlmir. Sadəcə Lampy-ni Mikanın yanına göndəririk.
+            if (LampyMap.Instance != null) LampyMap.Instance.FlyToPoint(0);
+        }
     }
 
+    public void CheckAndStartIntro()
+    {
+        currentData = SaveSystem.Load();
+        if (!currentData.isWorkshopUnlocked)
+        {
+            if (LampyMap.Instance != null) LampyMap.Instance.FlyToPoint(0);
+        }
+    }
+
+    // YENİ: Bu funksiyanı Mikanın düyməsinə (Button OnClick) bağlayacaqsan!
+    public void StartMikaDialogue()
+    {
+        // Yalnız Workshop bağlıdırsa dialoq başlasın (yəni təkrar gəlməsin)
+        currentData = SaveSystem.Load();
+        if (!currentData.isWorkshopUnlocked)
+        {
+            if (DialogueManager.Instance != null)
+            {
+                DialogueManager.Instance.OnDialogueEnded += UnlockWorkshop;
+                DialogueManager.Instance.StartDialogue("WM_1");
+            }
+        }
+    }
+
+    private void UnlockWorkshop()
+    {
+        if (DialogueManager.Instance != null)
+            DialogueManager.Instance.OnDialogueEnded -= UnlockWorkshop;
+
+        currentData = SaveSystem.Load(); // Təzədən oxuyuruq
+        currentData.isWorkshopUnlocked = true;
+        SaveSystem.Save(currentData);
+
+        if (Locks.Count > 0)
+        {
+            Locks[0].SetActive(false);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(SoundType.LevelUp);
+        }
+
+        if (LampyMap.Instance != null) LampyMap.Instance.FlyToPoint(1);
+    }
 
     public void OpenScene(int scene)
     {
-        if ((scene == 1)||PlayerPrefs.GetInt("DialogueFace", 0) == 1)
-        {
-            currentScene = (Scenes)scene;
-            StartCoroutine(FadeIn(scene));
-        }
-
+        currentScene = (Scenes)scene;
+        StartCoroutine(FadeIn(scene));
     }
+
     public void OpenWorkShopScene()
     {
-        if (!Locks[0].activeSelf)
+        currentData = SaveSystem.Load();
+        if (currentData.isWorkshopUnlocked)
         {
-
             currentScene = (Scenes)2;
             StartCoroutine(FadeIn(2));
+            if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(SoundType.Click);
         }
-
-    }
-    #region ScreenFader
-
-    IEnumerator FadeIn(int scene)
-    {
-        // Fade a negro
-        yield return StartCoroutine(FadeCanvasGroup(canvasGroup, canvasGroup.alpha, 0, fadeDuration));
-
-        // Cargar escena
-        SceneManager.LoadScene(scene);
-    }
-
-    void FadeOut()
-    {
-        Debug.Log("fading out");
-        canvasGroup.alpha = 0;
-        StartCoroutine(FadeCanvasGroup(canvasGroup, canvasGroup.alpha, 1, fadeDuration));
-    }
-
-    IEnumerator FadeCanvasGroup(CanvasGroup cg, float start, float end, float duration)
-    {
-        float elapsedTime = 0f;
-
-        while (elapsedTime < fadeDuration)
+        else
         {
-            elapsedTime += Time.deltaTime;
-            cg.alpha = Mathf.Lerp(start, end, elapsedTime / duration);
-            yield return null;
+            if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(SoundType.Wrong);
         }
-
-        cg.alpha = end;
     }
 
-    #endregion
-
-
-
-    public void MikaOpenDialog()
-    {
-
-    }
-
-    #region
-
-    public void LoadDataFrom(GameManagerData JSONData)
-    {
-        firstTime = JSONData.firstTime;
-    }
-
+    #region ScreenFader
+    IEnumerator FadeIn(int scene) { yield return StartCoroutine(FadeCanvasGroup(canvasGroup, canvasGroup.alpha, 0, fadeDuration)); SceneManager.LoadScene(scene); }
+    void FadeOut() { canvasGroup.alpha = 0; StartCoroutine(FadeCanvasGroup(canvasGroup, canvasGroup.alpha, 1, fadeDuration)); }
+    IEnumerator FadeCanvasGroup(CanvasGroup cg, float start, float end, float duration) { float elapsedTime = 0f; while (elapsedTime < fadeDuration) { elapsedTime += Time.deltaTime; cg.alpha = Mathf.Lerp(start, end, elapsedTime / duration); yield return null; } cg.alpha = end; }
     #endregion
 }

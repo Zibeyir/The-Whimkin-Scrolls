@@ -7,7 +7,7 @@ public class MapMikaAnimator : MonoBehaviour
     public float loopTime = 7f; // Hər neçə saniyədən bir işləsin
     public string helloTriggerName = "Hello"; // Animator-dakı animasiya Trigger-inin tam adı
 
-    private float timer = 8f;
+    private float timer = 0f;
 
     void Update()
     {

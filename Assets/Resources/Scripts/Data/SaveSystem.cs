@@ -1,21 +1,35 @@
 ﻿using UnityEngine;
 using System.IO;
+using System.Collections.Generic;
 
 [System.Serializable]
 public class PlayerData
 {
+    // 1. Ayarlar
+    public int selectedLanguage = 0; // 0: ES, 1: PT, 2: CAT, 3: EN
+    public float musicVolume = 1f;
+    public float sfxVolume = 1f;
+
+    // 2. Profil Məlumatları
     public string playerName = "Adventurer";
+    public int characterID = 0;
     public int tokens = 0;
-    public int unlockedLevel = 1;
-    public int selectedLanguage = 0; // 0:ES, 1:PT, 2:CAT, 3:EN
-    public float musicVolume = 0.7f;
-    public float sfxVolume = 0.7f;
+    public int level = 1;
+    public int xp = 0;
+    public List<int> scrollFragments = new List<int>();
+
+    // 3. Oyun Gedişatı (Bools)
+    public bool isWorkshopUnlocked = false;
+    public bool isOakUnlocked = false;
+
+    // Dialoq yoxlamaları
+    public bool hasSeenIntro = false;
+    public bool hasSeenOracleIntro = false;
 }
 
 public static class SaveSystem
 {
-    // Bütün səhnələr bu fayla yazacaq və oxuyacaq
-    private static string path = Path.Combine(Application.persistentDataPath, "player_save_final.json");
+    private static string path = Path.Combine(Application.persistentDataPath, "player_save_final14.json");
 
     public static void Save(PlayerData data)
     {
@@ -31,8 +45,6 @@ public static class SaveSystem
             string json = File.ReadAllText(path);
             return JsonUtility.FromJson<PlayerData>(json);
         }
-
-        // Fayl yoxdursa (oyun ilk dəfə açılırsa), təmiz data qaytarır
-        return new PlayerData();
+        return new PlayerData(); // İlk dəfədirsə təmiz data
     }
 }

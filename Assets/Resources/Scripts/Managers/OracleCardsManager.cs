@@ -94,7 +94,7 @@ public class OracleCardsManager : MonoBehaviour
         if (DialogueManager.Instance != null && !string.IsNullOrEmpty(introDialogueID))
         {
             DialogueManager.Instance.OnDialogueEnded += OnIntroFinished;
-            DialogueManager.Instance.StartDialogue(introDialogueID);
+            DialogueManager.Instance.StartDialogue(introDialogueID, DialogueKey.OracleStart);
         }
         else
         {
@@ -409,8 +409,8 @@ public class OracleCardsManager : MonoBehaviour
 
     private string GetTranslation(VocabCard item)
     {
-        int langIndex = PlayerPrefs.GetInt("SelectedLanguage", (int)Lang.ES);
-        Lang currentLang = (Lang)langIndex;
+        // Artıq rahatlıqla PlayerData-dan oxuya bilərik!
+        Lang currentLang = (Lang)gameData.selectedLanguage;
 
         switch (currentLang)
         {

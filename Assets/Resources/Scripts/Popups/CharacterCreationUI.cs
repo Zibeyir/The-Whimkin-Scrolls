@@ -6,113 +6,81 @@ using TMPro;
 
 public class CharacterCreationUI : MonoBehaviour
 {
-	//[SerializeField] MainMenu mainMenu;
-
     [Header("UI References")]
-	public Button leftButton;
-	public Button rightButton;
-	public Image portraitDisplay;
-	public TMP_InputField nameField; // Cambia a TMP_InputField si usas TextMeshPro
-	public Button diceButton;
-	public Button confirmButton;
-	public Button cancelButton;
-	public CharacterImage characterImage;
-	[SerializeField] List<Sprite> portraits;
-	//private List<string> portraitPaths;
-	private int currentIndex = 0;
+    public Button leftButton;
+    public Button rightButton;
+    public Image portraitDisplay;
+    public TMP_InputField nameField;
+    public Button diceButton;
+    public Button confirmButton;
+    public Button cancelButton;
+    public CharacterImage characterImage;
+    [SerializeField] List<Sprite> portraits;
 
-	private string[] randomNames = {
-		"Eldan", "Nyssa", "Thalor", "Krynn", "Maelis",
-		"Rovek", "Ylira", "Faelar", "Sorwyn", "Liora"
-	};
+    private int currentIndex = 0;
 
-	void Start()
-	{
-        //portraitPaths = new List<string>
-        //{
-        //	"Resources/UI/Portraits/orc_m",
-        //	"Resources/UI/Portraits/orc_f",
-        //	"Resources/UI/Portraits/elf_m",
-        //	"Resources/UI/Portraits/elf_f",
-        //	"Resources/UI/Portraits/gnome",
-        //	"Resources/UI/Portraits/bunny",
-        //	"Resources/UI/Portraits/human_m",
-        //	"Resources/UI/Portraits/human_f",
-        //	"Resources/UI/Portraits/whimkin",
-        //	"Resources/UI/Portraits/faun"
-        //};
+    private string[] randomNames = {
+        "Eldan", "Nyssa", "Thalor", "Krynn", "Maelis",
+        "Rovek", "Ylira", "Faelar", "Sorwyn", "Liora"
+    };
 
-        // Cargar sprites desde Resources
-        //foreach (string path in portraitPaths)
-        //{
-        //	Sprite sprite = Resources.Load<Sprite>(path);
-        //	if (sprite != null)
-        //		portraits.Add(sprite);
-        //}
-
+    void Start()
+    {
         UpdatePortrait();
-
-		// Conectar botones
-		//leftButton.onClick.AddListener(OnLeftPressed);
-		//rightButton.onClick.AddListener(OnRightPressed);
-		//diceButton.onClick.AddListener(OnDicePressed);
-		//confirmButton.onClick.AddListener(OnConfirmPressed);
-		//cancelButton.onClick.AddListener(OnCancelPressed);
-	}
-
-	public void OnLeftPressed()
-	{
-		currentIndex = (currentIndex - 1 + portraits.Count) % portraits.Count;
-		UpdatePortrait();
-	}
-
-	public void OnRightPressed()
-	{
-		currentIndex = (currentIndex + 1) % portraits.Count;
-		UpdatePortrait();
-	}
-
-	public void UpdatePortrait()
-	{
-		if (portraits.Count > 0)
-			portraitDisplay.sprite = portraits[currentIndex];
-	}
-
-	public void OnDicePressed()
-	{
-		nameField.text = randomNames[Random.Range(0, randomNames.Length)];
-	}
-
-	public void OnConfirmPressed()
-	{
-		string enteredName = nameField.text.Trim();
-
-		if (string.IsNullOrEmpty(enteredName))
-			enteredName = randomNames[Random.Range(0, randomNames.Length)];
-
-		//string selectedPortraitPath = portraitPaths[currentIndex];
-
-		// Guardado simple con PlayerPrefs (equivalente básico a SettingsManager)
-		PlayerPrefs.SetString("CharacterName", enteredName);
-        PlayerPrefs.SetInt("CharacterImage", currentIndex);
-
-        //PlayerPrefs.SetString("CharacterPortrait", selectedPortraitPath);
-        PlayerPrefs.Save();
-
-		Debug.Log("✔ Nombre guardado: " + enteredName);
-		//Debug.Log("✔ Retrato guardado: " + selectedPortraitPath);
-
-		//gameObject.SetActive(false); // equivalente a visible = false
-
-        StartScreenGameManager.Instance.SelectCharacter(enteredName);
-		characterImage.ChangeImage();
-        GameManager.Instance.firstTime = false;
     }
 
-	public void OnCancelPressed()
-	{
-        //GameManager.Instance.OpenScene((int)Scenes.START);
-        //gameObject.SetActive(false); 
-        StartScreenGameManager.Instance.SelectCharacter("Eldan");
+    public void OnLeftPressed()
+    {
+        currentIndex = (currentIndex - 1 + portraits.Count) % portraits.Count;
+        UpdatePortrait();
+    }
+
+    public void OnRightPressed()
+    {
+        currentIndex = (currentIndex + 1) % portraits.Count;
+        UpdatePortrait();
+    }
+
+    public void UpdatePortrait()
+    {
+        if (portraits.Count > 0)
+            portraitDisplay.sprite = portraits[currentIndex];
+    }
+
+    public void OnDicePressed()
+    {
+        if (nameField != null)
+            nameField.text = randomNames[Random.Range(0, randomNames.Length)];
+    }
+
+    public void OnConfirmPressed()
+    {
+        string enteredName = nameField != null ? nameField.text.Trim() : "";
+
+        if (string.IsNullOrEmpty(enteredName))
+            enteredName = randomNames[Random.Range(0, randomNames.Length)];
+
+        // --- YENİ SİSTEM: Məlumatları Tək Həqiqət Mənbəyinə yazırıq! ---
+        PlayerData data = SaveSystem.Load();
+        data.playerName = enteredName;      // Adı yazdıq
+        data.characterID = currentIndex;    // Şəklin ID-sini yazdıq
+        data.hasSeenIntro = true;           // firstTime = false deməkdir! (Intro bitdi)
+        SaveSystem.Save(data);              // Yaddaşa qeyd etdik!
+        // ---------------------------------------------------------------
+        PlayerPrefs.SetString("CharacterName", enteredName);
+        PlayerPrefs.GetInt("CharacterImage", currentIndex);
+        Debug.Log("✔ Ad və Xarakter yadda saxlanıldı: " + enteredName);
+
+        if (StartScreenGameManager.Instance != null)
+            StartScreenGameManager.Instance.SelectCharacter(currentIndex.ToString());
+
+        if (characterImage != null)
+            characterImage.ChangeImage();
+    }
+
+    public void OnCancelPressed()
+    {
+        if (StartScreenGameManager.Instance != null)
+            StartScreenGameManager.Instance.SelectCharacter("0");
     }
 }

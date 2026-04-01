@@ -2,76 +2,80 @@
 using UnityEngine.Audio;
 using UnityEngine.UI;
 
-public class SettingsManagerData
-{
-    public float musicVolume = 0.7f;
-    public float sfxVolume = 0.7f;
-    public float voVolume = 0.7f;
-}
-
-
 public class SettingsManager : MonoBehaviour
 {
     public static SettingsManager Instance;
 
     public AudioMixer audioMixer;
 
-    public float musicVolume = 0.7f;
-    public float sfxVolume = 0.7f;
-    public float voVolume = 0.7f;
     public Slider musicSlider;
     public Slider sfxSlider;
     public Slider voSlider;
 
+    private PlayerData currentData;
+
     private void Awake()
     {
-        if (Instance != null && Instance != this)
+        if (Instance != null && Instance != this) Destroy(this);
+        else Instance = this;
+    }
+
+    // 🔥 DÜZƏLİŞ 1: Start yerinə OnEnable istifadə edirik.
+    // Beləliklə, settings paneli hər dəfə açılanda (açılıb-bağlanmasından asılı olmayaraq) 
+    // JSON-dan ən son məlumatları oxuyacaq.
+    private void OnEnable()
+    {
+        currentData = SaveSystem.Load();
+
+        if (musicSlider != null)
         {
-            Destroy(this);
+            musicSlider.value = currentData.musicVolume;
+            ApplyMusicVolume(currentData.musicVolume);
         }
-        else
+
+        if (sfxSlider != null)
         {
-            Instance = this;
+            sfxSlider.value = currentData.sfxVolume;
+            ApplySFXVolume(currentData.sfxVolume);
         }
     }
 
-    public void SetMusicVolume(float volume)
+    // 🔥 DÜZƏLİŞ 2: Panel hər dəfə bağlananda (SetActive false olanda) 
+    // məlumatları avtomatik JSON faylına qeyd edirik.
+    private void OnDisable()
     {
-        // Həmişə minimum 0.0001f qoyuruq ki, Log10 xəta verməsin
+        if (currentData != null)
+        {
+            SaveSystem.Save(currentData);
+            Debug.Log("Ayarlar bağlandığı üçün avtomatik yadda saxlanıldı.");
+        }
+    }
+
+    public void OnMusicSliderChanged(float volume)
+    {
+        currentData.musicVolume = volume;
+        ApplyMusicVolume(volume);
+    }
+
+    public void OnSFXSliderChanged(float volume)
+    {
+        currentData.sfxVolume = volume;
+        ApplySFXVolume(volume);
+    }
+    public void OnVoliderChanged(float volume)
+    {
+  
+    }
+    private void ApplyMusicVolume(float volume)
+    {
+        // 0-1 arası dəyəri desibelə çeviririk (-80 ilə 20 arası)
         float dB = Mathf.Log10(Mathf.Max(0.0001f, volume)) * 20f;
         audioMixer.SetFloat("musicVolume", dB);
-        musicVolume = volume;
     }
 
-    public void SetSFXVolume(float volume)
+    private void ApplySFXVolume(float volume)
     {
         float dB = Mathf.Log10(Mathf.Max(0.0001f, volume)) * 20f;
         audioMixer.SetFloat("sFXVolume", dB);
-        sfxVolume = volume;
-    }
-
-    public void SetVOVolume(float volume)
-    {
-        float dB = Mathf.Log10(Mathf.Max(0.0001f, volume)) * 20f;
-        audioMixer.SetFloat("voVolume", dB);
-        voVolume = volume;
-    }
-
-    public void LoadDataFrom(SettingsManagerData JSONData)
-    {
-        //retrieve data
-        musicVolume = JSONData.musicVolume;
-        sfxVolume = JSONData.sfxVolume;
-        voVolume = JSONData.voVolume;
-
-        //set volume in audio mixer
-        SetVOVolume(voVolume);
-        SetMusicVolume(musicVolume);
-        SetSFXVolume(sfxVolume);
-
-        //set the slider data
-        musicSlider.value = musicVolume;
-        sfxSlider.value = sfxVolume;
-        voSlider.value = voVolume;
     }
 }

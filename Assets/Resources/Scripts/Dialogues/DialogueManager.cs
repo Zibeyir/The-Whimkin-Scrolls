@@ -61,20 +61,49 @@ public class DialogueManager : MonoBehaviour
         if (backgroundMusic != null) originalBGMVolume = backgroundMusic.volume;
     }
 
-    public void StartDialogue(string startID)
+    public void StartDialogue(string startID, DialogueKey dKey = DialogueKey.None)
     {
-        // YENİ ƏLAVƏ: Dialoq başlamazdan dərhal əvvəl yaddaşdakı son seçilmiş dili oxuyuruq
-        if (PlayerPrefs.HasKey("SelectedLanguage"))
+        // Yaddaşı yükləyirik
+        PlayerData currentData = SaveSystem.Load();
+
+        // 1. Əgər bu dialoq xüsusi bir açara bağlıdırsa (məs: OracleStart)
+        if (dKey == DialogueKey.OracleStart)
         {
-            selectedLanguage = (Lang)PlayerPrefs.GetInt("SelectedLanguage");
+            if (currentData.hasSeenOracleIntro) // Əgər əvvəl görübsə
+            {
+                OnDialogueEnded?.Invoke(); // Dialoqu heç açma, dərhal bitir!
+                OnDialogueEnded = null;
+                return;
+            }
+            else
+            {
+                currentData.hasSeenOracleIntro = true; // İlk dəfədirsə yaddaşa yaz
+                SaveSystem.Save(currentData);
+            }
+        }
+        else if (dKey == DialogueKey.WorkshopStart)
+        {
+            if (currentData.hasSeenIntro)
+            {
+                OnDialogueEnded?.Invoke();
+                OnDialogueEnded = null;
+                return;
+            }
+            else
+            {
+                currentData.hasSeenIntro = true;
+                SaveSystem.Save(currentData);
+            }
         }
 
-        // Qalan kodlar olduğu kimi qalır...
+        // Dil seçimini də PlayerData-dan oxuyuruq
+        selectedLanguage = (Lang)currentData.selectedLanguage;
+
         dialoguePanel.gameObject.SetActive(true);
         dialoguePanel.alpha = 0;
         dialoguePanel.DOFade(1, 0.3f);
         PlayLine(startID);
-    }//Y los repartió entre sus amigos más sabios para que los guardara
+    }
 
     private void PlayLine(string rowID)
     {
