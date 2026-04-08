@@ -35,6 +35,7 @@ public class BoilingCauldronManager : MonoBehaviour
     public AudioClip tokenGotClip;
     public AudioClip tokenTouchClip;
     public AudioClip[] mikaCorrectClips;
+    public AudioClip[] mikaIncorrectClips; // YENİ ƏLAVƏ: Səhv cavab səsləri (Incorrect)
 
     [Header("Lampy & Hints")]
     public Animator lampyAnimator;
@@ -87,7 +88,7 @@ public class BoilingCauldronManager : MonoBehaviour
         else if (DialogueManager.Instance != null && !string.IsNullOrEmpty(introDialogueID))
         {
             DialogueManager.Instance.OnDialogueEnded += OnIntroFinished;
-            DialogueManager.Instance.StartDialogue(introDialogueID, DialogueKey.CauldronStart);
+            DialogueManager.Instance.StartDialogue(introDialogueID, DialogueKey.BoilingStart);
         }
         else
         {
@@ -113,7 +114,6 @@ public class BoilingCauldronManager : MonoBehaviour
             }
         }
 
-        // BURA ÇOX ÖNƏMLİDİR: Əgər oyunçunun leveli 0-dırsa və ya JSON-da yoxdursa, avtomatik Level 1-i (ilk siyahını) yüklə.
         if (!levelFound && data.levels.Length > 0)
         {
             foreach (string sentence in data.levels[0].sentences)
@@ -184,11 +184,24 @@ public class BoilingCauldronManager : MonoBehaviour
         }
         else
         {
-            if (fxSource != null) fxSource.PlayOneShot(boilingOverflowClip);
+            // SƏHV CAVAB BLOKU
+            if (fxSource != null) fxSource.PlayOneShot(boilingOverflowClip); // Qazanın daşma səsi
+
+            // YENİ ƏLAVƏ: Mikanın "Səhv" (Incorrect) səsi
+            if (mikaFeedbackSource != null && mikaIncorrectClips != null && mikaIncorrectClips.Length > 0)
+            {
+                mikaFeedbackSource.PlayOneShot(mikaIncorrectClips[Random.Range(0, mikaIncorrectClips.Length)]);
+            }
+
             if (lampyAnimator != null) lampyAnimator.SetTrigger("Sad");
 
-            cauldronImage.DOColor(Color.red, 0.2f).SetLoops(2, LoopType.Yoyo).OnComplete(() => cauldronImage.color = originalCauldronColor);
-            cauldronRect.DOShakeAnchorPos(0.5f, 15f);
+            cauldronImage.DOColor(Color.red, 0.5f).SetLoops(2, LoopType.Yoyo).OnComplete(() => cauldronImage.color = originalCauldronColor);
+            cauldronRect.DOShakeAnchorPos(0.9f, 15f);
+
+            if (CauldronUIEffects.Instance != null)
+            {
+                CauldronUIEffects.Instance.TriggerWrongBubbles();
+            }
 
             foreach (var activeJar in activeJars) activeJar.ResetPosition();
         }

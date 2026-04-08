@@ -69,7 +69,7 @@ public class DialogueManager : MonoBehaviour
         // 1. Əgər bu dialoq xüsusi bir açara bağlıdırsa (məs: OracleStart)
         if (dKey == DialogueKey.OracleStart)
         {
-            if (currentData.hasSeenOracleIntro) // Əgər əvvəl görübsə
+            if (currentData.hasSeenOracleIntro) // Əgər əvvəl görübsə  BoilingStart
             {
                 OnDialogueEnded?.Invoke(); // Dialoqu heç açma, dərhal bitir!
                 OnDialogueEnded = null;
@@ -95,7 +95,20 @@ public class DialogueManager : MonoBehaviour
                 SaveSystem.Save(currentData);
             }
         }
-
+        else if (dKey == DialogueKey.BoilingStart)
+        {
+            if (currentData.hasSeenIntro)
+            {
+                OnDialogueEnded?.Invoke();
+                OnDialogueEnded = null;
+                return;
+            }
+            else
+            {
+                currentData.hasSeenIntro = true;
+                SaveSystem.Save(currentData);
+            }
+        }
         // Dil seçimini də PlayerData-dan oxuyuruq
         selectedLanguage = (Lang)currentData.selectedLanguage;
 

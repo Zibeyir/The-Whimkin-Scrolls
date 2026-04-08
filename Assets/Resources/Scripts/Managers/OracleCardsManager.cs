@@ -31,10 +31,15 @@ public class OracleCardsManager : MonoBehaviour
     public AudioClip tokenTouchClip;
 
     [Header("Audio & Anim - Lampy")]
-    public Animator lampyAnimator;         // YENİ: Lampy-nin animatoru (Happy/Sad üçün)
-    public AudioSource lampyAudioSource;   // YENİ: Lampy-nin səsləri üçün
-    public AudioClip[] lampyHappyClips;    // YENİ: Lampy sevinəndə
-    public AudioClip[] lampySadClips;      // YENİ: Lampy pis olanda
+    public Animator lampyAnimator;         // Lampy-nin animatoru (Happy/Sad/Spin üçün)
+    public AudioSource lampyAudioSource;   // Lampy-nin səsləri üçün
+    public AudioClip[] lampyHappyClips;    // Lampy sevinəndə
+    public AudioClip[] lampySadClips;      // Lampy pis olanda
+
+    // YENİ ƏLAVƏ OLUNAN HİSSƏ: Lampy Hint (Kömək) üçün
+    public Button lampyButton;             // Lampy-nin üstünə basmaq üçün UI düyməsi
+    private int hintsUsed = 0;             // Neçə dəfə kömək alınıb
+    private int maxHints = 2;              // Maksimum kömək sayı
 
     [Header("Controls")]
     public Button nextButton;
@@ -89,6 +94,9 @@ public class OracleCardsManager : MonoBehaviour
         if (backButton != null) backButton.onClick.AddListener(OnBackButtonClicked);
         tokenCollectButton.onClick.AddListener(OnTokenCollected);
 
+        // YENİ: Lampy düyməsinə klikləyəndə kömək funksiyasını işə salırıq
+        if (lampyButton != null) lampyButton.onClick.AddListener(UseLampyHint);
+
         LoadData();
 
         if (DialogueManager.Instance != null && !string.IsNullOrEmpty(introDialogueID))
@@ -117,6 +125,9 @@ public class OracleCardsManager : MonoBehaviour
 
         flashcard.gameObject.SetActive(true);
 
+        // YENİ: Yeni raund başlayanda kömək (hint) sayğacını sıfırlayırıq
+        hintsUsed = 0;
+
         if (roundImage != null && roundSprites.Length > (int)round)
         {
             roundImage.sprite = roundSprites[(int)round];
@@ -126,14 +137,14 @@ public class OracleCardsManager : MonoBehaviour
         {
             round1Index = 0;
             totalCardsInRound = allCards.Count;
-            correctAnswers = 1; // Raund 1: 1-ci kartdan (1/11) başlayır
+            correctAnswers = 1;
         }
         else
         {
             activeDeck = new List<VocabCard>(allCards);
             ShuffleList(activeDeck);
             totalCardsInRound = activeDeck.Count;
-            correctAnswers = 0; // Quiz Raundları: 0-dan (0/11) başlayır
+            correctAnswers = 0;
         }
 
         UpdateProgressBar();
@@ -167,8 +178,6 @@ public class OracleCardsManager : MonoBehaviour
             flipButton.gameObject.SetActive(true);
 
             if (backButton != null) backButton.gameObject.SetActive(round1Index > 0);
-
-            // DÜZƏLİŞ 2: Next düyməsi həmişə aktiv qalır, avtomatik "CheckRoundProgression" ləğv edildi.
             if (nextButton != null) nextButton.gameObject.SetActive(true);
         }
         else
@@ -217,48 +226,71 @@ public class OracleCardsManager : MonoBehaviour
 
         bool isCorrect = (selectedAnswer == correctAnswer);
 
-        // --- CASSANDRA: Mika & Lampy Feedback ---
         if (isCorrect)
         {
-            // Mika (Happy)
             if (mikaFeedbackSource != null && mikaCorrectClips.Length > 0)
                 mikaFeedbackSource.PlayOneShot(mikaCorrectClips[Random.Range(0, mikaCorrectClips.Length)]);
 
-            // Lampy (Happy)
             if (lampyAnimator != null) lampyAnimator.SetTrigger("Happy");
             if (lampyAudioSource != null && lampyHappyClips.Length > 0)
                 lampyAudioSource.PlayOneShot(lampyHappyClips[Random.Range(0, lampyHappyClips.Length)]);
 
-            // Düz tapıldısa, kartı göyərtədən tamamilə sil
             activeDeck.RemoveAt(0);
         }
         else
         {
-            // Mika (Sad/Incorrect)
             if (mikaFeedbackSource != null && mikaIncorrectClips.Length > 0)
                 mikaFeedbackSource.PlayOneShot(mikaIncorrectClips[Random.Range(0, mikaIncorrectClips.Length)]);
 
-            // Lampy (Sad)
             if (lampyAnimator != null) lampyAnimator.SetTrigger("Sad");
             if (lampyAudioSource != null && lampySadClips.Length > 0)
                 lampyAudioSource.PlayOneShot(lampySadClips[Random.Range(0, lampySadClips.Length)]);
 
-            // Səhv tapıldısa, kartı göyərtənin ən sonuna at
             VocabCard temp = activeDeck[0];
             activeDeck.RemoveAt(0);
             activeDeck.Add(temp);
         }
-        // ------------------------------------------
 
-        // YENİ VƏ TƏMİZ DÜZƏLİŞ: 
-        // Sayğac həmişə (Ümumi Kartlar - Qalan Kartlar) düsturu ilə hesablanır!
-        // Nə qədər səhv etsən də, sayğac xarab olmayacaq.
         correctAnswers = totalCardsInRound - activeDeck.Count;
 
         flashcard.FlipCard();
         UpdateProgressBar();
 
         StartCoroutine(WaitAndShowNextCard());
+    }
+
+    // YENİ: LAMPY HINT FUNKSİYASI
+    private void UseLampyHint()
+    {
+        // Əgər limit dolubsa, öyrənmə raundundayıqsa və ya düymələr ekranda yoxdursa işləməsin
+        if (hintsUsed >= maxHints || currentRound == GameRound.Round1_Learn || !quizPanel.activeSelf) return;
+
+        hintsUsed++;
+
+        // Lampy animasiyası (varsa)
+        if (lampyAnimator != null) lampyAnimator.SetTrigger("Spin");
+
+        // Düzgün cavabı tapırıq
+        string correctAnswer = (currentRound == GameRound.Round2_Native) ? GetTranslation(currentCardData) : currentCardData.en;
+        string correctUpper = correctAnswer.ToUpper();
+
+        // Düymələri yoxlayırıq və düzgün olanı yaşıl rəngdə yandırıb söndürürük
+        for (int i = 0; i < optionTexts.Length; i++)
+        {
+            if (optionTexts[i].text == correctUpper)
+            {
+                Image btnImage = optionButtons[i].GetComponent<Image>();
+                if (btnImage != null)
+                {
+                    Color originalColor = btnImage.color;
+                    // Düymə 2 dəfə yaşıl (Color.green) yanıb sönür
+                    btnImage.DOColor(Color.green, 0.4f).SetLoops(4, LoopType.Yoyo).OnComplete(() => {
+                        btnImage.color = originalColor;
+                    });
+                }
+                break;
+            }
+        }
     }
 
     private IEnumerator WaitAndShowNextCard()
@@ -318,10 +350,8 @@ public class OracleCardsManager : MonoBehaviour
         }
         if (tokenSign != null) tokenSign.SetActive(true);
 
-        // PlayerPrefs ilə yoxlayırıq: "0" ilk dəfə deməkdir, "1" isə artıq bitirib deməkdir.
         if (PlayerPrefs.GetInt("OracleCompleted", 0) == 0)
         {
-            // İLK DƏFƏDİR - Şəkli göstər
             if (tokenIcon != null)
             {
                 tokenIcon.gameObject.SetActive(true);
@@ -330,7 +360,6 @@ public class OracleCardsManager : MonoBehaviour
         }
         else
         {
-            // İKİNCİ DƏFƏDİR - Şəkli gizlət
             if (tokenIcon != null) tokenIcon.gameObject.SetActive(false);
         }
     }
@@ -344,14 +373,10 @@ public class OracleCardsManager : MonoBehaviour
 
         if (tokenIcon != null) tokenIcon.DOKill();
 
-        // PlayerPrefs ilə yoxlayırıq
         if (PlayerPrefs.GetInt("OracleCompleted", 0) == 0)
         {
-            // Tokeni yalnız ilk dəfə veririk
             gameData.tokens++;
             SaveSystem.Save(gameData);
-
-            // PlayerPrefs-i 1 edirik ki, gələn dəfə bir daha token verməsin!
             PlayerPrefs.SetInt("OracleCompleted", 1);
             PlayerPrefs.Save();
         }
@@ -403,7 +428,6 @@ public class OracleCardsManager : MonoBehaviour
         {
             if (round1Index < allCards.Count - 1)
             {
-                // Əgər hələ son kart deyilsə, normal şəkildə sonrakına keç
                 round1Index++;
                 correctAnswers = round1Index + 1;
                 UpdateProgressBar();
@@ -411,11 +435,11 @@ public class OracleCardsManager : MonoBehaviour
             }
             else if (round1Index == allCards.Count - 1)
             {
-                // DÜZƏLİŞ 3: Oyunçu sonuncu (11-ci) kartdadırsa və Next-ə basırsa, artıq bitir!
                 CheckRoundProgression();
             }
         }
     }
+
     private void OnBackButtonClicked()
     {
         if (currentRound == GameRound.Round1_Learn && round1Index > 0)
@@ -429,7 +453,6 @@ public class OracleCardsManager : MonoBehaviour
 
     private string GetTranslation(VocabCard item)
     {
-        // Artıq rahatlıqla PlayerData-dan oxuya bilərik!
         Lang currentLang = (Lang)gameData.selectedLanguage;
 
         switch (currentLang)

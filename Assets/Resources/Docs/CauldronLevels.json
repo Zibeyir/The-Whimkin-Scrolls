@@ -1,80 +1,80 @@
 {
-  "ingredientColors": {
-    "Pronoun": "Yellow",
-    "Noun": "Light green",
-    "Article": "Dark green",
-    "Verb": "Light blue",
-    "Adjective": "Dark blue",
-    "Adverb": "Purple",
-    "Preposition": "Red",
-    "Determiner": "Orange",
-    "Conjunction": "Brown",
-    "Question Word": "Black",
-    "Auxiliary": "White",
-    "Negative": "Gray",
-    "Mark": "Pink"
-  },
+  "grammarRules": [
+    {
+      "type": "Pronoun",
+      "hexColor": "#FFFF00",
+      "words": ["i", "you", "they", "he", "we", "she", "it"]
+    },
+    {
+      "type": "Noun",
+      "hexColor": "#99E699",
+      "words": ["mika", "kid", "whimkins", "whimkin", "friends", "troll", "unicorn", "tree", "bears", "fox", "elephant", "cat", "ingredients", "rabbits", "owl", "wolves", "dragons", "ears", "color"]
+    },
+    {
+      "type": "Verb",
+      "hexColor": "#99CCFF",
+      "words": ["am", "are", "is", "re", "s"]
+    },
+    {
+      "type": "Adjective",
+      "hexColor": "#3366CC",
+      "words": ["happy", "hungry", "surprised", "gray", "pink", "tired", "sad", "orange", "green", "playful", "fast", "favorite"]
+    },
+    {
+      "type": "Article",
+      "hexColor": "#1A801A",
+      "words": ["a", "an", "the"]
+    },
+    {
+      "type": "Negative",
+      "hexColor": "#808080",
+      "words": ["not"]
+    },
+    {
+      "type": "Question Word",
+      "hexColor": "#333333",
+      "words": ["who", "what", "where"]
+    },
+    {
+      "type": "Determiner",
+      "hexColor": "#FF9900",
+      "words": ["this", "that", "these", "those"]
+    }
+  ],
   "levels": [
     {
       "levelID": 1,
       "theme": "Affirmative",
       "sentences": [
-        "I am Mika.",
-        "You are a kid.",
-        "They are whimkins.",
-        "He is happy.",
-        "We are friends.",
-        "She is a troll."
+        "I am Mika.", "You are a kid.", "They are whimkins.", "He is happy.", "We are friends.", "She is a troll."
       ]
     },
     {
       "levelID": 2,
       "theme": "Negative",
       "sentences": [
-        "I am not a unicorn.",
-        "You're not hungry.",
-        "She's not surprised.",
-        "The tree is not gray.",
-        "They're not pink.",
-        "He's not tired."
+        "I am not a unicorn.", "You're not hungry.", "She's not surprised.", "The tree is not gray.", "They're not pink.", "He's not tired."
       ]
     },
     {
       "levelID": 3,
       "theme": "Interrogative",
       "sentences": [
-        "Are you sad?",
-        "Are you a kid?",
-        "Is Lampy a fairy?",
-        "Is the fox orange?",
-        "Am I  green?",
-        "Are the bears playful?"
+        "Are you sad?", "Are you a kid?", "Is Lampy a fairy?", "Is the fox orange?", "Am I green?", "Are the bears playful?"
       ]
     },
     {
       "levelID": 4,
       "theme": "Who/What/Where",
       "sentences": [
-        "Who is that whimkin?",
-        "What is this?",
-        "Where are your ears?",
-        "Who are those kids?",
-        "What is your favorite color?",
-        "Where is Lampy?",
-        "What is an elephant?"
+        "Who is that whimkin?", "What is this?", "Where are your ears?", "Who are those kids?", "What is your favorite color?", "Where is Lampy?", "What is an elephant?"
       ]
     },
     {
       "levelID": 5,
       "theme": "All mixed",
       "sentences": [
-        "This is Lampy.",
-        "That cat is orange.",
-        "These are ingredients.",
-        "Those are rabbits.",
-        "Is this an owl?",
-        "These wolves are fast.",
-        "Are those dragons?"
+        "This is Lampy.", "That cat is orange.", "These are ingredients.", "Those are rabbits.", "Is this an owl?", "These wolves are fast.", "Are those dragons?"
       ]
     }
   ]
