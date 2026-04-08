@@ -3202,11 +3202,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 256170496100198670, guid: cf4fdb8093b9e2b4bba37c31dee858c3, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 83.61948
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 256170496100198670, guid: cf4fdb8093b9e2b4bba37c31dee858c3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.000022888184
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2374182283104134891, guid: cf4fdb8093b9e2b4bba37c31dee858c3, type: 3}
       propertyPath: m_Name
@@ -3238,11 +3238,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2685625257194157937, guid: cf4fdb8093b9e2b4bba37c31dee858c3, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 83.61948
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2685625257194157937, guid: cf4fdb8093b9e2b4bba37c31dee858c3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.000022888184
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2899188279278809238, guid: cf4fdb8093b9e2b4bba37c31dee858c3, type: 3}
       propertyPath: m_AnchorMax.x
@@ -3251,18 +3251,6 @@ PrefabInstance:
     - target: {fileID: 2899188279278809238, guid: cf4fdb8093b9e2b4bba37c31dee858c3, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2926985601909332200, guid: cf4fdb8093b9e2b4bba37c31dee858c3, type: 3}
-      propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: OnMusicSliderChanged
-      objectReference: {fileID: 0}
-    - target: {fileID: 2990136902498432537, guid: cf4fdb8093b9e2b4bba37c31dee858c3, type: 3}
-      propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: OnVoliderChanged
-      objectReference: {fileID: 0}
-    - target: {fileID: 4025839219508785483, guid: cf4fdb8093b9e2b4bba37c31dee858c3, type: 3}
-      propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: OnSFXSliderChanged
       objectReference: {fileID: 0}
     - target: {fileID: 4675809074638974738, guid: cf4fdb8093b9e2b4bba37c31dee858c3, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[2].m_Target
@@ -3294,11 +3282,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8891953965281539287, guid: cf4fdb8093b9e2b4bba37c31dee858c3, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 83.61948
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8891953965281539287, guid: cf4fdb8093b9e2b4bba37c31dee858c3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.000022888184
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

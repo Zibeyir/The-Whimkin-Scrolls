@@ -318,9 +318,20 @@ public class OracleCardsManager : MonoBehaviour
         }
         if (tokenSign != null) tokenSign.SetActive(true);
 
-        if (tokenIcon != null)
+        // PlayerPrefs ilə yoxlayırıq: "0" ilk dəfə deməkdir, "1" isə artıq bitirib deməkdir.
+        if (PlayerPrefs.GetInt("OracleCompleted", 0) == 0)
         {
-            tokenIcon.DOScale(1.2f, 0.6f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine);
+            // İLK DƏFƏDİR - Şəkli göstər
+            if (tokenIcon != null)
+            {
+                tokenIcon.gameObject.SetActive(true);
+                tokenIcon.DOScale(1.2f, 0.6f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine);
+            }
+        }
+        else
+        {
+            // İKİNCİ DƏFƏDİR - Şəkli gizlət
+            if (tokenIcon != null) tokenIcon.gameObject.SetActive(false);
         }
     }
 
@@ -333,8 +344,17 @@ public class OracleCardsManager : MonoBehaviour
 
         if (tokenIcon != null) tokenIcon.DOKill();
 
-        gameData.tokens++;
-        SaveSystem.Save(gameData);
+        // PlayerPrefs ilə yoxlayırıq
+        if (PlayerPrefs.GetInt("OracleCompleted", 0) == 0)
+        {
+            // Tokeni yalnız ilk dəfə veririk
+            gameData.tokens++;
+            SaveSystem.Save(gameData);
+
+            // PlayerPrefs-i 1 edirik ki, gələn dəfə bir daha token verməsin!
+            PlayerPrefs.SetInt("OracleCompleted", 1);
+            PlayerPrefs.Save();
+        }
 
         if (tokenSign != null) tokenSign.SetActive(false);
 
