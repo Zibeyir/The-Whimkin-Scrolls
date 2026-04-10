@@ -3,6 +3,7 @@
     None,
     OracleStart,
     WorkshopStart,
+    MapStart,
     CauldronStart,
     BoilingStart,
     MapIntro // Gələcəkdə yeni dialoqlar bura əlavə olunacaq

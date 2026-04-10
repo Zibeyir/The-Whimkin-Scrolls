@@ -37,6 +37,14 @@ public class GameManager : MonoBehaviour
             // DÜZƏLİŞ: Artıq avtomatik dialoq gəlmir. Sadəcə Lampy-ni Mikanın yanına göndəririk.
             if (LampyMap.Instance != null) LampyMap.Instance.FlyToPoint(0);
         }
+        if (currentScene == Scenes.WORKSHOP && !currentData.hasWorkshopIntro)
+        {
+            if (DialogueManager.Instance != null)
+            {
+                DialogueManager.Instance.OnDialogueEnded += workshopeDoneDialogue;
+                DialogueManager.Instance.StartDialogue("WS_1");
+            }
+        }
     }
 
     public void CheckAndStartIntro()
@@ -61,6 +69,16 @@ public class GameManager : MonoBehaviour
                 DialogueManager.Instance.StartDialogue("WM_1");
             }
         }
+        
+    }
+    private void workshopeDoneDialogue()
+    {
+        if (DialogueManager.Instance != null)
+            DialogueManager.Instance.OnDialogueEnded -= workshopeDoneDialogue;
+
+        currentData = SaveSystem.Load(); // Təzədən oxuyuruq
+        currentData.hasWorkshopIntro = true;
+        SaveSystem.Save(currentData);
     }
 
     private void UnlockWorkshop()

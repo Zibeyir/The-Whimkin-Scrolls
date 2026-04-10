@@ -25,11 +25,14 @@ public class PlayerData
     // Dialoq yoxlamaları
     public bool hasSeenIntro = false;
     public bool hasSeenOracleIntro = false;
+    public bool hasSeenCauldronIntro = false;
+    public bool hasWorkshopIntro = false;
+
 }
 
 public static class SaveSystem
 {
-    private static string path = Path.Combine(Application.persistentDataPath, "player_save_final15.json");
+    private static string path = Path.Combine(Application.persistentDataPath, "player_save_final24.json");
 
     public static void Save(PlayerData data)
     {

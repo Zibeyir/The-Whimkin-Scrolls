@@ -41,7 +41,7 @@ public class DialogueManager : MonoBehaviour
     // Minioyunlar üçün dialoqun bitdiyini xəbər verən Event
     public System.Action OnDialogueEnded;
 
-    private DialogueRow currentRow;
+    public DialogueRow currentRow;
     private Coroutine subtitleCoroutine;
 
     private void Awake()
@@ -97,7 +97,8 @@ public class DialogueManager : MonoBehaviour
         }
         else if (dKey == DialogueKey.BoilingStart)
         {
-            if (currentData.hasSeenIntro)
+            // Artıq hasSeenIntro yox, hasSeenCauldronIntro yoxlayırıq
+            if (currentData.hasSeenCauldronIntro)
             {
                 OnDialogueEnded?.Invoke();
                 OnDialogueEnded = null;
@@ -105,7 +106,7 @@ public class DialogueManager : MonoBehaviour
             }
             else
             {
-                currentData.hasSeenIntro = true;
+                currentData.hasSeenCauldronIntro = true;
                 SaveSystem.Save(currentData);
             }
         }

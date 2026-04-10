@@ -38,7 +38,6 @@ public class AudioManager : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
-            DontDestroyOnLoad(gameObject); // S?hn? d?yi??nd? s?s k?silm?sin
         }
         else
         {

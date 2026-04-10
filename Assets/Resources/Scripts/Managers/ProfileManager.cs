@@ -8,6 +8,8 @@ public class ProfileManager : MonoBehaviour
     [Header("UI Elementləri")]
     public TextMeshProUGUI playerNameText;
     public TextMeshProUGUI levelText;
+    public TextMeshProUGUI levelTextMap;
+
     public TextMeshProUGUI tokensText;
     public Slider xpProgressBar; // GDD: Wooden frame progress bar [cite: 169, 170]
     public Image playerPortrait;
@@ -20,7 +22,7 @@ public class ProfileManager : MonoBehaviour
     private void OnEnable()
     {
         // Panel hər dəfə açılanda məlumatları yeniləsin
-        UpdateProfileUI();
+        //UpdateProfileUI();
     }
 
     private void Start()
@@ -29,6 +31,7 @@ public class ProfileManager : MonoBehaviour
         {
             closeButton.onClick.AddListener(CloseProfile);
         }
+        UpdateProfileUI();
     }
 
     public void UpdateProfileUI()
@@ -53,7 +56,7 @@ public class ProfileManager : MonoBehaviour
         }
 
         if (levelText != null) levelText.text = calculatedLevel.ToString();
-
+        levelTextMap.text = calculatedLevel.ToString();
         // 4. XP Bar animasiyası (DOTween ilə yumşaq dolma effekti) 
         if (xpProgressBar != null)
         {

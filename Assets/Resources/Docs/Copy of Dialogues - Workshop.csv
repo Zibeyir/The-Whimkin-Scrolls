@@ -1,0 +1,5 @@
+ID,Type,Anim,Audio,ES,PT,CAT,EN,Target1,Target2
+WS_1,Speech,Arms,WS-1,Welcome to the Workshop!,Welcome to the Workshop!,Welcome to the Workshop!,Welcome to the Workshop!,WS_2,
+WS_2,Speech,n_n,WS-2,Aquí podrás completar lecciones que te ayudarán a aprender inglés.,Aqui você poderá completar lições que vão te ajudar a aprender inglês.,Aquí podràs completar lliçons que t’ajudaran a aprendre l’anglès.,Aquí podràs completar lliçons que t’ajudaran a aprendre l’anglès.,WS_3,
+WS_3,Speech,Point Wink,WS-3,"[0] Te recomiendo que empieces con las “Oracle Cards”, ^ [3.5] ya que te proporcionarán el vocabulario necesario en cada nivel.","[0] Eu recomendo que você comece com as “Oracle Cards”, ^ [3.5] pois elas vão te dar o vocabulário necessário para cada nível.","[0] Et recomano que comencis amb les “Oracle Cards”, ^ [3.5] ja que et donaran el vocabulari necessari per a cada nivell.","[0] Et recomano que comencis amb les “Oracle Cards”, ^ [3.5] ja que et donaran el vocabulari necessari per a cada nivell.",WS_4,
+WS_4,Speech,n_n,WS-4,See you there! ¡Nos vemos allí!,See you there! A gente se vê lá! ,See you there! Ens veiem allà!,See you there! Ens veiem allà!,,

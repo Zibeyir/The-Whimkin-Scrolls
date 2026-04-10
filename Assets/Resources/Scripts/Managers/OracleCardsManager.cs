@@ -268,7 +268,7 @@ public class OracleCardsManager : MonoBehaviour
         hintsUsed++;
 
         // Lampy animasiyası (varsa)
-        if (lampyAnimator != null) lampyAnimator.SetTrigger("Spin");
+        if (lampyAnimator != null) lampyAnimator.SetTrigger("Happy");
 
         // Düzgün cavabı tapırıq
         string correctAnswer = (currentRound == GameRound.Round2_Native) ? GetTranslation(currentCardData) : currentCardData.en;
