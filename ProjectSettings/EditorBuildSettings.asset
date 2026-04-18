@@ -23,6 +23,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Resources/Scenes/YheBoilingCauldron.unity
     guid: d321f618e8e1b8949b9028f81717a24e
+  - enabled: 1
+    path: Assets/Resources/Scenes/TheCallingHorn.unity
+    guid: f30cbd39c499fc148b93bdd5cb1de28f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

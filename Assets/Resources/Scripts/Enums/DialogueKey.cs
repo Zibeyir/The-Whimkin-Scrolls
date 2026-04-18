@@ -6,5 +6,6 @@
     MapStart,
     CauldronStart,
     BoilingStart,
+    HornStart,
     MapIntro // Gələcəkdə yeni dialoqlar bura əlavə olunacaq
 }

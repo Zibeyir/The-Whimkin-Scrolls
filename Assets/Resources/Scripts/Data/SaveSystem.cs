@@ -27,12 +27,15 @@ public class PlayerData
     public bool hasSeenOracleIntro = false;
     public bool hasSeenCauldronIntro = false;
     public bool hasWorkshopIntro = false;
+    public bool hasSeenHornIntro = false;
+    public bool[] callingHornLevelsDone;   // hər level üçün token qazanıldı mı?
+    public int callingHornTokens=0;
 
 }
 
 public static class SaveSystem
 {
-    private static string path = Path.Combine(Application.persistentDataPath, "player_save_final24.json");
+    private static string path = Path.Combine(Application.persistentDataPath, "player_save_final30.json");
 
     public static void Save(PlayerData data)
     {

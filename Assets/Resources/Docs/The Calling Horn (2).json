@@ -1,0 +1,121 @@
+{
+  "minigame": "The Calling Horn",
+  "level": 1,
+  "instructions": "Listen to the phrase and choose the image that best illustrates what you hear.",
+  "items": [
+    {
+      "id": "i_am_mika",
+      "sentence": "I am Mika",
+      "audio": "The Calling Horn/Level1/I am Mika.mp3",
+      "images": [
+        {
+          "file": "The Calling Horn/Level1/I am Mika T.png",
+          "is_correct": true
+        },
+        {
+          "file": "The Calling Horn/Level1/I am Mika F1.png",
+          "is_correct": false
+        },
+        {
+          "file": "The Calling Horn/Level1/I am Mika F2.png",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "id": "mika_is_a_whimkin",
+      "sentence": "Mika is a whimkin",
+      "audio": "The Calling Horn/Level1/Mika is a whimkin.mp3",
+      "images": [
+        {
+          "file": "The Calling Horn/Level1/Mika is a whimkin T.png",
+          "is_correct": true
+        },
+        {
+          "file": "The Calling Horn/Level1/Mika is a whimkin F1.png",
+          "is_correct": false
+        },
+        {
+          "file": "The Calling Horn/Level1/Mika is a whimkin F2.png",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "id": "they_are_wolves",
+      "sentence": "They are wolves",
+      "audio": "The Calling Horn/Level1/They are wolves.mp3",
+      "images": [
+        {
+          "file": "The Calling Horn/Level1/They are wolves T.png",
+          "is_correct": true
+        },
+        {
+          "file": "The Calling Horn/Level1/They are wolves F1.png",
+          "is_correct": false
+        },
+        {
+          "file": "The Calling Horn/Level1/They are wolves F2.png",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "id": "he_is_happy",
+      "sentence": "He is happy",
+      "audio": "The Calling Horn/Level1/He is happy.mp3",
+      "images": [
+        {
+          "file": "The Calling Horn/Level1/He is happy T.png",
+          "is_correct": true
+        },
+        {
+          "file": "The Calling Horn/Level1/He is happy F1.png",
+          "is_correct": false
+        },
+        {
+          "file": "The Calling Horn/Level1/He is happy F2.png",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "id": "we_are_friends",
+      "sentence": "We are friends",
+      "audio": "The Calling Horn/Level1/We are friends.mp3",
+      "images": [
+        {
+          "file": "The Calling Horn/Level1/We are friends T.png",
+          "is_correct": true
+        },
+        {
+          "file": "The Calling Horn/Level1/We are friends F1.png",
+          "is_correct": false
+        },
+        {
+          "file": "The Calling Horn/Level1/We are friends F2.png",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "id": "she_is_a_troll",
+      "sentence": "She is a troll",
+      "audio": "The Calling Horn/Level1/She is a troll.mp3",
+      "images": [
+        {
+          "file": "The Calling Horn/Level1/She is a troll T.png",
+          "is_correct": true
+        },
+        {
+          "file": "The Calling Horn/Level1/She is a troll F1.png",
+          "is_correct": false
+        },
+        {
+          "file": "The Calling Horn/Level1/She is a troll F2.png",
+          "is_correct": false
+        }
+      ]
+    }
+  ]
+}
