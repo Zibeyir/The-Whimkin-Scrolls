@@ -36,8 +36,9 @@ public class SpeakButtonHandler : MonoBehaviour,
     public System.Action<string> OnRecordingError;
 
     // ── State ─────────────────────────────────────────────────
-    private bool _isRecording   = false;
-    private bool _isEnabled     = true;
+    private bool _isRecording = false;
+    private bool _isEnabled = true;
+    private bool _pointerHeld = false;   // ← YENİ
     private Button _button;
     private Tween _pulseTween;
 
@@ -50,6 +51,14 @@ public class SpeakButtonHandler : MonoBehaviour,
     private void Awake()
     {
         _button = GetComponent<Button>();
+
+        // Cihazda mikrofon yoxdursa fallback rejimi avtomatik açılır
+        useFallbackMode = Microphone.devices.Length == 0;
+
+        if (useFallbackMode)
+            Debug.Log("[SpeakButton] Mikrofon tapılmadı — fallback rejimi aktiv.");
+        else
+            Debug.Log($"[SpeakButton] Mikrofon tapıldı: {Microphone.devices[0]}");
     }
 
     private void OnEnable()
@@ -74,10 +83,10 @@ public class SpeakButtonHandler : MonoBehaviour,
     public void OnPointerDown(PointerEventData _)
     {
         if (!_isEnabled) return;
+        _pointerHeld = true;   // ← ƏLAVƏ ET (ilk sətir kimi)
 
         if (useFallbackMode)
         {
-            // Fallback: Sadəcə "hazıram" deməsi kimi qəbul et
             OnTranscriptionReceived?.Invoke("__FALLBACK_OK__");
             return;
         }
@@ -87,16 +96,16 @@ public class SpeakButtonHandler : MonoBehaviour,
 
         StartPulse();
         OnRecordingStarted?.Invoke();
-
         witService.Activate();
     }
 
     public void OnPointerUp(PointerEventData _)
     {
+        _pointerHeld = false;   // ← ƏLAVƏ ET (ilk sətir kimi)
+
         if (!_isEnabled || useFallbackMode) return;
         if (!_isRecording) return;
-
-        witService.Deactivate();  // Dinləməni dayandır, transkripsiya gəlir
+        witService.Deactivate();
         StopPulse();
     }
 
@@ -126,7 +135,13 @@ public class SpeakButtonHandler : MonoBehaviour,
 
     private void HandleStoppedListening()
     {
-        // Wit öz-özünə dayanıbsa (timeout) UI-ı düzəlt
+        // Düymə hələ basılıdırsa → Wit yenidən başlasın, UI-a toxunma
+        if (_pointerHeld && _isEnabled)
+        {
+            witService.Activate();   // dərhal yenidən dinlə
+            return;
+        }
+
         if (_isRecording)
         {
             _isRecording = false;

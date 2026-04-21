@@ -2640,6 +2640,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 276622478639301613, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: m_HorizontalAlignment
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 2031397295419958742, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

@@ -82,6 +82,7 @@ public class CallingHornManager : MonoBehaviour
     public AudioClip[] lampySadClips;
     public Button lampyHintButton;    // Lampy üzərinə basıldıqda hint verir
 
+
     [Header("━━ Mika Hint ━━")]
     [Tooltip("Lampy hint göstərdikdə doğru şəklin üzərindəki pozisiyası.")]
     public Transform lampyHintPosition;
@@ -90,13 +91,17 @@ public class CallingHornManager : MonoBehaviour
     [Header("━━ Ayarlar ━━")]
     public int phrasesPerRound = 5;
 
-    [Tooltip("Hər sözdə eyni olan hərflərin MIN faizi (0=heç biri, 1=hamısı). " +
-             "0.5 = sözün yarısı uyğun olsa keçir. Inspector-dan sınaqlı seç.")]
+    [Tooltip("Hər sözdən minimum neçə hərf eyni olmalıdır. 1 = bir hərf kifayət edir.")]
+    [Range(1, 10)]
+    public int minSharedCharsPerWord = 1;
+
+    [Tooltip("Bütün cümlə üzrə ortaq hərflərin MIN faizi. 0.4 = 40% hərf uyğunolsa keçir.")]
     [Range(0f, 1f)]
-    public float charMatchThreshold = 0.50f;
+    public float overallCharRatio = 0.40f;
 
     [Tooltip("Yanlış cavabdan sonra düzgün şəkli neçə saniyə göstər.")]
     public float wrongAnswerShowDuration = 2f;
+
 
     // ═══════════════════════════════════════════════════════════
     //  Private Dəyişənlər
@@ -111,6 +116,8 @@ public class CallingHornManager : MonoBehaviour
     private int _hintsUsed = 0;
     private bool _step1Done = false;   // pronunciation keçdi mi?
     private bool _roundFinished = false;
+
+   
 
     private CallingHornItemData CurrentItem => _roundItems[_currentIndex];
 
@@ -158,7 +165,7 @@ public class CallingHornManager : MonoBehaviour
 
         // ── Mika Tutorial Dialogu ──────────────────────────────
         DialogueManager.Instance.OnDialogueEnded = OnTutorialComplete;
-        DialogueManager.Instance.StartDialogue("HornIntro_01", DialogueKey.HornStart);
+        DialogueManager.Instance.StartDialogue("CH_1", DialogueKey.HornStart);
     }
 
     private void OnDestroy()
@@ -290,7 +297,8 @@ public class CallingHornManager : MonoBehaviour
             ProceedToStep2();
             return;
         }
-
+        Debug.Log($"[CallingHorn] 🎤 Oyunçu dedi: \"{transcription}\"");
+        Debug.Log($"[CallingHorn] 🎯 Gözlənilən : \"{CurrentItem.sentence}\"");
         bool correct = IsPronunciationCorrect(transcription, CurrentItem.sentence);
 
         if (correct)
@@ -347,63 +355,70 @@ public class CallingHornManager : MonoBehaviour
     //
     // Bütün sözlərin ortalama nisbəti >= charMatchThreshold → cümlə keçir.
     // (Söz sayı fərqi varsa, hər əlavə söz cəzalandırılmır — yalnız uyğun tapılanlar sayılır.)
+
+
     private bool IsPronunciationCorrect(string transcription, string expected)
     {
         string t = Normalize(transcription);
         string e = Normalize(expected);
 
-        if (t == e) return true;  // Tam eyni — dərhal keç
+        if (t == e) return true;
 
         string[] expWords = e.Split(new char[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
         string[] gotWords = t.Split(new char[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
 
         if (expWords.Length == 0 || gotWords.Length == 0) return false;
 
-        float totalScore = 0f;
+        bool allWordsPass = true;
+        int totalShared = 0;
 
         foreach (string expW in expWords)
         {
-            float best = 0f;
+            int bestShared = 0;
+            string bestMatch = "";
+
             foreach (string gotW in gotWords)
             {
-                float s = CharCountSim(expW, gotW);
-                if (s > best) best = s;
+                int s = SharedCharCount(expW, gotW);
+                if (s > bestShared) { bestShared = s; bestMatch = gotW; }
             }
-            totalScore += best;
-            Debug.Log($"[CallingHorn] '{expW}' → best={best:F2} (thr={charMatchThreshold:F2}) {(best >= charMatchThreshold ? "✓" : "✗")}");
+
+            totalShared += bestShared;
+            bool wordPass = bestShared >= minSharedCharsPerWord;
+            if (!wordPass) allWordsPass = false;
+
+            Debug.Log($"[CallingHorn] '{expW}' ↔ '{bestMatch}' → {bestShared} ortaq hərf (lazım:{minSharedCharsPerWord}) {(wordPass ? "✓" : "✗")}");
         }
 
-        // Ortalama: bütün gözlənilən sözlər üzrə
-        float avg = totalScore / expWords.Length;
-        bool pass = avg >= charMatchThreshold;
-        Debug.Log($"[CallingHorn] Ortalama hərf uyğunluğu: {avg:F2} | Lazım: {charMatchThreshold:F2} → {(pass ? "KEÇER ✓" : "KEÇMEZ ✗")}");
-        return pass;
-    }
+        int totalExpChars = 0;
+        foreach (string w in expWords) totalExpChars += w.Length;
 
+        float ratio = totalExpChars > 0 ? (float)totalShared / totalExpChars : 0f;
+        bool ratioPass = ratio >= overallCharRatio;
+
+        Debug.Log($"[CallingHorn] Ümumi faiz: {ratio:P0} (lazım:{overallCharRatio:P0}) {(ratioPass ? "✓" : "✗")}");
+        Debug.Log($"[CallingHorn] Nəticə → {(allWordsPass && ratioPass ? "KEÇER ✓" : "KEÇMEZ ✗")}");
+        return allWordsPass && ratioPass;
+    }
     // Ortaq hərf sayı (multiset kəsiş) / max(len(a), len(b))
     // "happy" vs "happi": h=1,a=1,p=2,y=1 ∩ h=1,a=1,p=2,i=1 → h+a+p+p=4 / 5 = 0.80
-    private static float CharCountSim(string a, string b)
+    private static int SharedCharCount(string a, string b)
     {
-        if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return 0f;
+        if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return 0;
 
-        // Hər hərfin sayını say (a üçün)
-        Dictionary<char, int> freqA = new Dictionary<char, int>();
+        var freqA = new Dictionary<char, int>();
         foreach (char c in a)
             freqA[c] = freqA.ContainsKey(c) ? freqA[c] + 1 : 1;
 
-        // Hər hərfin sayını say (b üçün)
-        Dictionary<char, int> freqB = new Dictionary<char, int>();
+        var freqB = new Dictionary<char, int>();
         foreach (char c in b)
             freqB[c] = freqB.ContainsKey(c) ? freqB[c] + 1 : 1;
 
-        // Kəsişmə: hər ortaq hərf üçün min sayı götür
         int shared = 0;
         foreach (var kv in freqA)
             if (freqB.ContainsKey(kv.Key))
                 shared += Mathf.Min(kv.Value, freqB[kv.Key]);
-
-        int maxLen = Mathf.Max(a.Length, b.Length);
-        return (float)shared / maxLen;
+        return shared;
     }
 
     private static string Normalize(string input)

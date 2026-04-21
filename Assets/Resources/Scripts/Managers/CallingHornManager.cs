@@ -69,7 +69,7 @@ public class CallingHornManager2 : MonoBehaviour
     [Header("Lampy Hint System")] // YENİ: GDD [cite: 295]
     public Button lampyButton;
     private int hintsUsed = 0;
-    private int maxHints = 2;
+    private int maxHints = 3;
 
     [Header("Audio & Animation")]
     public AudioSource mainAudioSource;
@@ -391,8 +391,23 @@ public class CallingHornManager2 : MonoBehaviour
         optionButtons[1].gameObject.SetActive(true);
         optionImages[1].sprite = currentCorrectSprite;
         optionImages[1].transform.DOScale(1.2f, 0.5f).SetLoops(2, LoopType.Yoyo);
+        for (int i = 0; i < optionImages.Length; i++)
+        {
+            if (optionImages[i].sprite == currentCorrectSprite)
+            {
+                Image btnImage = optionButtons[i].GetComponent<Image>();
+                if (btnImage != null)
+                {
+                    Color originalColor = btnImage.color;
+                    btnImage.DOColor(Color.green, 0.4f).SetLoops(4, LoopType.Yoyo).OnComplete(() => {
+                        btnImage.color = originalColor;
+                    });
+                }
+                break;
+            }
+        }
 
-        yield return new WaitForSeconds(2f);
+        yield return new WaitForSeconds(3f);
 
         foreach (var btn in optionButtons) { btn.gameObject.SetActive(true); }
         TriggerStepTwo();
