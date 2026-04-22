@@ -280,11 +280,44 @@ public class CallingHornManager : MonoBehaviour
 
     private void SetWaveAnimations(bool state)
     {
-        if (waveAnim1) waveAnim1.SetActive(state);
-        if (waveAnim2) waveAnim2.SetActive(state);
-        if (waveAnim3) waveAnim3.SetActive(state);
-    }
+        if (!state)
+        {
+            if (waveAnim1) waveAnim1.SetActive(false);
+            if (waveAnim2) waveAnim2.SetActive(false);
+            if (waveAnim3) waveAnim3.SetActive(false);
+            return;
+        }
 
+        // Ardıcıl yandır: Sw1 → Sw2 → Sw3 → Sw1 → ... (horn çalanda loop edir)
+        if (waveAnim1) waveAnim1.SetActive(false);
+        if (waveAnim2) waveAnim2.SetActive(false);
+        if (waveAnim3) waveAnim3.SetActive(false);
+
+        float step = 0.4f; // hər dalğa arasındakı gecikmə (saniyə)
+
+        DOVirtual.DelayedCall(1f, () => { if (waveAnim1) waveAnim1.SetActive(true); });
+        DOVirtual.DelayedCall(step, () => {
+            if (waveAnim1) waveAnim1.SetActive(false);
+            if (waveAnim2) waveAnim2.SetActive(true);
+        });
+        DOVirtual.DelayedCall(step * 2f, () => {
+            if (waveAnim2) waveAnim2.SetActive(false);
+            if (waveAnim3) waveAnim3.SetActive(true);
+        });
+        DOVirtual.DelayedCall(step * 3f, () => {
+            if (waveAnim3) waveAnim3.SetActive(false);
+            if (waveAnim1) waveAnim1.SetActive(true);
+        });
+        DOVirtual.DelayedCall(step * 4f, () => {
+            if (waveAnim1) waveAnim1.SetActive(false);
+            if (waveAnim2) waveAnim2.SetActive(true);
+        });
+        DOVirtual.DelayedCall(step * 5f, () => {
+            if (waveAnim2) waveAnim2.SetActive(false);
+            if (waveAnim3) waveAnim3.SetActive(true);
+        });
+        DOVirtual.DelayedCall(step * 6f, () => { if (waveAnim3) waveAnim3.SetActive(false); });
+    }
     // ═══════════════════════════════════════════════════════════
     //  Pronunciation Yoxlama (Meta Voice SDK cavabı)
     // ═══════════════════════════════════════════════════════════

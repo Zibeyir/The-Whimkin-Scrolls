@@ -45,6 +45,11 @@ public class GameManager : MonoBehaviour
                 DialogueManager.Instance.StartDialogue("WS_1");
             }
         }
+        SpeechToText.RequestPermissionAsync(perm =>
+        {
+            if (perm != SpeechToText.Permission.Granted)
+                Debug.LogWarning("[SpeakButton] Mikrofon icazəsi verilmədi.");
+        });
     }
 
     public void CheckAndStartIntro()

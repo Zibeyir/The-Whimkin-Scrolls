@@ -2,88 +2,91 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using DG.Tweening;
-using Meta.WitAi;
-using Meta.WitAi.Json;
+using System.Collections;
 
 // ─────────────────────────────────────────────────────────────
 //  SpeakButtonHandler.cs
-//  "Speak" düyməsini basıb-saxla → Meta Voice SDK ilə səs yaz.
-//  Transkripsiya alındıqdan sonra OnTranscriptionReceived event-i atır.
+//  yasirkula/UnitySpeechToText plagini ilə işləyir.
+//  Bas-saxla → səs yazılır → burax → nəticə gəlir.
 //
 //  Inspector-da:
-//    • witService   → Wit komponenti (VoiceService)
-//    • speakButton  → Button komponenti
-//    • pulseImage   → Glow / dalğa animasiya üçün Image (isteğe bağlı)
+//    • pulseImage  → Glow / dalğa Image (isteğe bağlı)
+//  Heç bir Wit / Meta komponenti lazım deyil.
 // ─────────────────────────────────────────────────────────────
 
 [RequireComponent(typeof(Button))]
 public class SpeakButtonHandler : MonoBehaviour,
-    IPointerDownHandler, IPointerUpHandler
+    IPointerDownHandler, IPointerUpHandler,
+    ISpeechToTextListener
 {
-    [Header("Meta Voice SDK")]
-    [SerializeField] private Wit witService;   // Inspector-dan sürüklə
-
     [Header("UI")]
-    [SerializeField] private Image  pulseImage;          // Glow effekti
-    [SerializeField] private Color  activeColor  = new Color(0.3f, 1f, 0.4f, 1f);
-    [SerializeField] private Color  defaultColor = Color.white;
+    [SerializeField] private Image pulseImage;
+    [SerializeField] private Color activeColor = new Color(0.3f, 1f, 0.4f, 1f);
+    [SerializeField] private Color defaultColor = Color.white;
 
-    // ── Events ────────────────────────────────────────────────
-    // CallingHornManager abunə olur
+    [Header("Dil")]
+    [Tooltip("Tanınacaq dil. Boş buraxsan cihazın default dili istifadə olunur.")]
+    public string language = "en-US";
+
+    // ── Events — CallingHornManager abunə olur ─────────────
     public System.Action<string> OnTranscriptionReceived;
-    public System.Action         OnRecordingStarted;
-    public System.Action         OnRecordingStopped;
+    public System.Action OnRecordingStarted;
     public System.Action<string> OnRecordingError;
 
-    // ── State ─────────────────────────────────────────────────
-    private bool _isRecording = false;
-    private bool _isEnabled = true;
-    private bool _pointerHeld = false;   // ← YENİ
+    // ── Fallback ───────────────────────────────────────────
+    [Header("Fallback (Mikrofonsuz cihaz)")]
+    [Tooltip("Avtomatik yoxlanır. Mikrofon yoxdursa tap-to-confirm rejimi açılır.")]
+    public bool useFallbackMode = false;
+
+    // ── Private state ──────────────────────────────────────
     private Button _button;
     private Tween _pulseTween;
 
-    // ── Fallback (mikrofonsuz cihazlar üçün) ─────────────────
-    [Header("Fallback (Mikrofonsuz cihaz)")]
-    [Tooltip("True olduqda Meta Voice istifadə etmər, tap-to-confirm rejimi açılar.")]
-    public bool useFallbackMode = false;
+    private bool _isEnabled = true;
+    private bool _pointerHeld = false;
+    private bool _sessionActive = false;
+    private string _pendingResult = null;
 
-    // ── Unity Lifecycle ───────────────────────────────────────
+    // ═══════════════════════════════════════════════════════
+    //  Unity Lifecycle
+    // ═══════════════════════════════════════════════════════
+
     private void Awake()
     {
         _button = GetComponent<Button>();
 
-        // Cihazda mikrofon yoxdursa fallback rejimi avtomatik açılır
-        useFallbackMode = Microphone.devices.Length == 0;
+        useFallbackMode = (Microphone.devices.Length == 0);
 
         if (useFallbackMode)
-            Debug.Log("[SpeakButton] Mikrofon tapılmadı — fallback rejimi aktiv.");
-        else
-            Debug.Log($"[SpeakButton] Mikrofon tapıldı: {Microphone.devices[0]}");
+        {
+            Debug.Log("[SpeakButton] Mikrofon tapılmadı — fallback aktiv.");
+            return;
+        }
+
+        SpeechToText.Initialize(language);
+        Debug.Log($"[SpeakButton] SpeechToText başladıldı. Dil: {language}");
     }
 
-    private void OnEnable()
+    private void Start()
     {
-        if (witService == null) return;
+        if (useFallbackMode) return;
 
-        witService.VoiceEvents.OnFullTranscription.AddListener(HandleFullTranscription);
-        witService.VoiceEvents.OnError.AddListener(HandleError);
-        witService.VoiceEvents.OnStoppedListening.AddListener(HandleStoppedListening);
+        // İcazəni əvvəlcədən al
+        SpeechToText.RequestPermissionAsync(perm =>
+        {
+            if (perm != SpeechToText.Permission.Granted)
+                Debug.LogWarning("[SpeakButton] Mikrofon icazəsi verilmədi.");
+        });
     }
 
-    private void OnDisable()
-    {
-        if (witService == null) return;
+    // ═══════════════════════════════════════════════════════
+    //  Pointer — Bas & Burax
+    // ═══════════════════════════════════════════════════════
 
-        witService.VoiceEvents.OnFullTranscription.RemoveListener(HandleFullTranscription);
-        witService.VoiceEvents.OnError.RemoveListener(HandleError);
-        witService.VoiceEvents.OnStoppedListening.RemoveListener(HandleStoppedListening);
-    }
-
-    // ── Pointer Events (Bas-saxla məntiqi) ───────────────────
     public void OnPointerDown(PointerEventData _)
     {
         if (!_isEnabled) return;
-        _pointerHeld = true;   // ← ƏLAVƏ ET (ilk sətir kimi)
+        _pointerHeld = true;
 
         if (useFallbackMode)
         {
@@ -91,73 +94,164 @@ public class SpeakButtonHandler : MonoBehaviour,
             return;
         }
 
-        if (_isRecording) return;
-        _isRecording = true;
+        if (_sessionActive) return;
 
-        StartPulse();
-        OnRecordingStarted?.Invoke();
-        witService.Activate();
+        _pendingResult = null;
+        StartRecordingSession();
     }
 
     public void OnPointerUp(PointerEventData _)
     {
-        _pointerHeld = false;   // ← ƏLAVƏ ET (ilk sətir kimi)
+        _pointerHeld = false;
 
-        if (!_isEnabled || useFallbackMode) return;
-        if (!_isRecording) return;
-        witService.Deactivate();
+        if (useFallbackMode) return;
+        if (!_isEnabled) return;
+
         StopPulse();
+
+        if (_sessionActive)
+        {
+            // ForceStop: indiyə qədər yazılanı işlə → OnResultReceived atılacaq
+            SpeechToText.ForceStop();
+            _sessionActive = false;
+        }
+
+        // Düymə basılı ikən saxlanmış aralıq nəticəni indi çatdır
+        if (_pendingResult != null)
+        {
+            string t = _pendingResult;
+            _pendingResult = null;
+            FireResult(t);
+        }
     }
 
-    // ── Meta Voice SDK Callback-ları ──────────────────────────
-    private void HandleFullTranscription(string transcription)
-    {
-        _isRecording = false;
-        StopPulse();
-        OnRecordingStarted = null;  // guard
+    // ═══════════════════════════════════════════════════════
+    //  ISpeechToTextListener
+    // ═══════════════════════════════════════════════════════
 
-        if (string.IsNullOrWhiteSpace(transcription))
+    void ISpeechToTextListener.OnReadyForSpeech()
+    {
+        Debug.Log("[SpeakButton] Mikrofon hazırdır.");
+        StartPulse();
+        OnRecordingStarted?.Invoke();
+    }
+
+    void ISpeechToTextListener.OnBeginningOfSpeech()
+    {
+        Debug.Log("[SpeakButton] Nitq başladı.");
+    }
+
+    void ISpeechToTextListener.OnVoiceLevelChanged(float level)
+    {
+        // Pulse sürətini voice level-ə görə dəyişmək istəsən bura yaz
+    }
+
+    void ISpeechToTextListener.OnPartialResultReceived(string spokenText)
+    {
+        if (!string.IsNullOrEmpty(spokenText))
+            Debug.Log($"[SpeakButton] 🔄 Aralıq: \"{spokenText}\"");
+    }
+
+    void ISpeechToTextListener.OnResultReceived(string spokenText, int? errorCode)
+    {
+        _sessionActive = false;
+        StopPulse();
+
+        // 0 = Cancel() ilə ləğv edildi
+        if (errorCode == 0)
         {
-            OnRecordingError?.Invoke("Boş transkripsiya alındı.");
+            Debug.Log("[SpeakButton] Sessiya ləğv edildi.");
             return;
         }
 
-        OnTranscriptionReceived?.Invoke(transcription);
-    }
+        // 6 = heç danışmadan timeout
+        if (errorCode == 6)
+        {
+            Debug.Log("[SpeakButton] Sükut timeout.");
+            OnRecordingError?.Invoke("Heç bir səs aşkarlanmadı.");
+            return;
+        }
 
-    private void HandleError(string code, string message)
-    {
-        _isRecording = false;
-        StopPulse();
-        Debug.LogWarning($"[SpeakButton] Meta Wit xətası: {code} – {message}");
-        OnRecordingError?.Invoke(message);
-    }
+        if (errorCode.HasValue)
+        {
+            Debug.LogWarning($"[SpeakButton] Xəta kodu: {errorCode}");
+            OnRecordingError?.Invoke($"Xəta: {errorCode}");
+            return;
+        }
 
-    private void HandleStoppedListening()
-    {
-        // Düymə hələ basılıdırsa → Wit yenidən başlasın, UI-a toxunma
+        if (string.IsNullOrWhiteSpace(spokenText))
+        {
+            OnRecordingError?.Invoke("Boş nəticə.");
+            return;
+        }
+
+        // Düymə hələ basılıdırsa → nəticəni saxla, yenidən dinlə
         if (_pointerHeld && _isEnabled)
         {
-            witService.Activate();   // dərhal yenidən dinlə
+            _pendingResult = spokenText;
+            Debug.Log($"[SpeakButton] Düymə basılı — aralıq nəticə: \"{spokenText}\", davam edir...");
+            StartRecordingSession();
             return;
         }
 
-        if (_isRecording)
+        // Düymə buraxılıbsa → birbaşa çatdır
+        FireResult(spokenText);
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  Yardımçı
+    // ═══════════════════════════════════════════════════════
+
+    private void StartRecordingSession()
+    {
+        if (!SpeechToText.IsServiceAvailable())
         {
-            _isRecording = false;
-            StopPulse();
+            Debug.LogWarning("[SpeakButton] Servis hazır deyil.");
+            OnRecordingError?.Invoke("Səs tanıma servisi hazır deyil.");
+            return;
+        }
+
+        if (SpeechToText.IsBusy())
+        {
+            Debug.LogWarning("[SpeakButton] Servis məşğuldur.");
+            return;
+        }
+
+        bool started = SpeechToText.Start(this);
+        if (started)
+        {
+            _sessionActive = true;
+            Debug.Log("[SpeakButton] Sessiya başladı.");
+        }
+        else
+        {
+            Debug.LogWarning("[SpeakButton] Sessiya başlamadı.");
+            OnRecordingError?.Invoke("Sessiya başlamadı.");
         }
     }
 
-    // ── Public API ────────────────────────────────────────────
+    private void FireResult(string text)
+    {
+        Debug.Log($"[SpeakButton] ✅ Final nəticə: \"{text}\"");
+        OnTranscriptionReceived?.Invoke(text);
+    }
+
     public void SetEnabled(bool state)
     {
         _isEnabled = state;
         _button.interactable = state;
-        if (!state) StopPulse();
+
+        if (!state)
+        {
+            StopPulse();
+            if (_sessionActive)
+            {
+                SpeechToText.Cancel();
+                _sessionActive = false;
+            }
+        }
     }
 
-    // ── Dalğa / Pulse Animasiya ───────────────────────────────
     private void StartPulse()
     {
         if (pulseImage == null) return;
@@ -175,5 +269,15 @@ public class SpeakButtonHandler : MonoBehaviour,
         _pulseTween?.Kill();
         pulseImage.transform.localScale = Vector3.one;
         pulseImage.color = defaultColor;
+    }
+
+    private void OnDestroy()
+    {
+        StopPulse();
+        if (_sessionActive)
+        {
+            SpeechToText.Cancel();
+            _sessionActive = false;
+        }
     }
 }

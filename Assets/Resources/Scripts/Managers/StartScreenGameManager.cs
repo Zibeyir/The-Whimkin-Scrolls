@@ -40,6 +40,8 @@ public class StartScreenGameManager : MonoBehaviour
                 StartSelectionSequence();
             });
         }
+        // İcazəni bir dəfə al — növbəti scenelər üçün hazır olsun
+       
     }
 
     private void StartSelectionSequence()
