@@ -1,0 +1,45 @@
+{
+  "minigame": "The Ancient Scrolls",
+  "level": 1,
+  "stories": [
+    {
+      "id": "story_1",
+      "lines": [
+        {
+          "text": "Good Morning!",
+          "image": "The Ancient Scrolls/Level 1/Story 1-1",
+          "audio": "The Ancient Scrolls/Level 1/Story 1-1.mp3"
+        },
+        {
+          "text": "The sky is blue.",
+          "image": "The Ancient Scrolls/Level 1/Story 1-2",
+          "audio": "The Ancient Scrolls/Level 1/Story 1-2.mp3"
+        },
+        {
+          "text": "The trees are green.",
+          "image": "The Ancient Scrolls/Level 1/Story 1-3",
+          "audio": "The Ancient Scrolls/Level 1/Story 1-3.mp3"
+        },
+        {
+          "text": "Lampy is here with me.",
+          "image": "The Ancient Scrolls/Level 1/Story 1-4",
+          "audio": "The Ancient Scrolls/Level 1/Story 1-4.mp3"
+        },
+        {
+          "text": "Are you ready to play?",
+          "image": "The Ancient Scrolls/Level 1/Story 1-5",
+          "audio": "The Ancient Scrolls/Level 1/Story 1-5.mp3"
+        }
+      ],
+      "question": {
+        "text": "Is the sky gray?",
+        "image": "The Ancient Scrolls/Level 1/Question 1",
+        "audio": "The Ancient Scrolls/Level 1/Question 1.mp3",
+        "options": [
+          { "text": "Yes, it is.",   "is_correct": false },
+          { "text": "No, it isn't.", "is_correct": true  }
+        ]
+      }
+    }
+  ]
+}

@@ -124,6 +124,20 @@ public class DialogueManager : MonoBehaviour
                 SaveSystem.Save(currentData);
             }
         }
+        else if (dKey == DialogueKey.ScrollStart)
+        {
+            if (currentData.hasSeenScrollIntro)
+            {
+                OnDialogueEnded?.Invoke();
+                OnDialogueEnded = null;
+                return;
+            }
+            else
+            {
+                currentData.hasSeenScrollIntro = true;
+                SaveSystem.Save(currentData);
+            }
+        }
         // Dil seçimini də PlayerData-dan oxuyuruq
         selectedLanguage = (Lang)currentData.selectedLanguage;
 
