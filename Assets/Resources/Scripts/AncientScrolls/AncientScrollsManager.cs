@@ -60,6 +60,8 @@ public class AncientScrollsManager : MonoBehaviour
 
     [Header("━━ Magical Reveal ━━")]
     public ParticleSystem sparkleEffect; // Inspector-da bura parıltı (particle) sistemini atacaqsan
+    public ParticleSystem StartsparkleEffect; // Inspector-da bura parıltı (particle) sistemini atacaqsan
+
     public float revealDuration = 1.5f;  // Sehrli fade-in nə qədər çəksin (saniyə)
 
     [Header("━━ Audio ━━")]
@@ -200,11 +202,12 @@ public class AncientScrollsManager : MonoBehaviour
 
         //if (scrollCanvas != null)
         //    scrollCanvas.DOFade(1f, 0.4f);
-        //yield return new WaitForSeconds(0.2f);
+        yield return new WaitForSeconds(1f);
 
-        //startAnimator.SetTrigger("Start");
-        yield return new WaitForSeconds(1.5f);
-        //GamePanel.SetActive(true);
+        startAnimator.SetTrigger("Start");
+        StartsparkleEffect.Play();
+        yield return new WaitForSeconds(4f);
+        GamePanel.SetActive(true);
         BeginStory();
     }
 
@@ -224,22 +227,38 @@ public class AncientScrollsManager : MonoBehaviour
     {
         AncientScrollsLine line = CurrentLine;
 
-        // Şəkil
-        Sprite spr = Resources.Load<Sprite>(line.image);
-        if (spr != null) storyImage.sprite = spr;
-        else Debug.LogWarning($"[AncientScrolls] Şəkil yox: {line.image}");
-
-        // Mətn fade
-        storyText.DOFade(0, 0.1f).OnComplete(() =>
-        {
-            storyText.text = line.text;
-            storyText.DOFade(1, 0.2f);
-        });
-
-        // VO
+        // VO (Səsi animasiya ilə eyni vaxtda başla)
         PlayVO(line.audio);
 
-        // Back düyməsi
+        // Sequence yaradırıq ki, hər şey ardıcıl və eyni vaxtda işləsin
+        Sequence revealSeq = DOTween.Sequence();
+
+        // 1. Köhnə şəkli və mətni sürətlə fade out et (gizlət)
+        revealSeq.Append(storyImage.DOFade(0, 0.5f));
+        revealSeq.Join(storyText.DOFade(0, 0.5f));
+
+        // 2. Gizlənəndən dərhal sonra dataları (şəkil və mətn) dəyiş
+        revealSeq.AppendCallback(() =>
+        {
+            Sprite spr = Resources.Load<Sprite>(line.image);
+            if (spr != null) storyImage.sprite = spr;
+            else Debug.LogWarning($"[AncientScrolls] Şəkil yox: {line.image}");
+
+            storyText.text = line.text;
+
+            // Şəkil yenilənən kimi parıltı (Particle) effektini işə sal
+            if (sparkleEffect != null)
+            {
+                sparkleEffect.Stop(); // Əvvəl dayandır ki, yenidən tam başlaya bilsin
+                sparkleEffect.Play();
+            }
+        });
+
+        // 3. Yeni şəkli və mətni yavaş-yavaş (revealDuration qədər) fade in et
+        revealSeq.Append(storyImage.DOFade(1, revealDuration).SetEase(Ease.InOutSine));
+        revealSeq.Join(storyText.DOFade(1, revealDuration).SetEase(Ease.InOutSine));
+
+        // Back düyməsinin görünməsi
         backButton.gameObject.SetActive(_lineIndex > 0);
     }
 
@@ -459,13 +478,23 @@ public class AncientScrollsManager : MonoBehaviour
             if (tokenIcon != null) tokenIcon.gameObject.SetActive(false);
         }
     }
-
+   
     private void OnTokenCollected()
     {
         if (mikaFeedbackSource != null && tokenTouchClip != null)
+        {
             mikaFeedbackSource.PlayOneShot(tokenTouchClip);
+        }
 
         if (tokenIcon != null) tokenIcon.DOKill();
+
+        if (PlayerPrefs.GetInt("OracleCompleted", 0) == 0)
+        {
+            _gameData.tokens++;
+            SaveSystem.Save(_gameData);
+            PlayerPrefs.SetInt("OracleCompleted", 1);
+            PlayerPrefs.Save();
+        }
 
         if (tokenSign != null) tokenSign.SetActive(false);
 
