@@ -29,8 +29,10 @@ public class PlayerData
     public bool hasWorkshopIntro = false;
     public bool hasSeenHornIntro = false;
     public bool hasSeenScrollIntro = false;
+    public bool musicBoxCompleted = false;
     public bool[] callingHornLevelsDone;   // hər level üçün token qazanıldı mı?
     public int callingHornTokens=0;
+    public bool hasSeenHollowOakIntro = false;
     // MÖVCUD callingHornTokens-dən sonra əlavə et:
     public int ancientScrollsLevel = 1;          // cari level (1-dən başlayır)
     public bool[] ancientScrollsLevelsDone;           // hər level token qazanıldı mı?

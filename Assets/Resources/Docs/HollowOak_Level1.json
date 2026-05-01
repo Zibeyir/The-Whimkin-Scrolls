@@ -1,0 +1,60 @@
+{
+  "minigame": "The Hollow Oak",
+  "colors": [
+    { "id": "yellow", "displayName": "YELLOW", "hexColor": "#F5C518", "spritePath": "The Hollow Oak/Leaves/Yellow", "audioPath": "The Hollow Oak/Colors/Yellow.mp3" },
+    { "id": "orange", "displayName": "ORANGE", "hexColor": "#E8732A", "spritePath": "The Hollow Oak/Leaves/Orange", "audioPath": "The Hollow Oak/Colors/Orange.mp3" },
+    { "id": "red",    "displayName": "RED",    "hexColor": "#D63C2F", "spritePath": "The Hollow Oak/Leaves/Red",    "audioPath": "The Hollow Oak/Colors/Red.mp3"    },
+    { "id": "purple", "displayName": "PURPLE", "hexColor": "#7B3FBE", "spritePath": "The Hollow Oak/Leaves/Purple", "audioPath": "The Hollow Oak/Colors/Purple.mp3" },
+    { "id": "blue",   "displayName": "BLUE",   "hexColor": "#2E86DE", "spritePath": "The Hollow Oak/Leaves/Blue",   "audioPath": "The Hollow Oak/Colors/Blue.mp3"   },
+    { "id": "green",  "displayName": "GREEN",  "hexColor": "#27AE60", "spritePath": "The Hollow Oak/Leaves/Green",  "audioPath": "The Hollow Oak/Colors/Green.mp3"  },
+    { "id": "white",  "displayName": "WHITE",  "hexColor": "#F0EDE4", "spritePath": "The Hollow Oak/Leaves/White",  "audioPath": "The Hollow Oak/Colors/White.mp3"  },
+    { "id": "pink",   "displayName": "PINK",   "hexColor": "#E91E8C", "spritePath": "The Hollow Oak/Leaves/Pink",   "audioPath": "The Hollow Oak/Colors/Pink.mp3"   },
+    { "id": "black",  "displayName": "BLACK",  "hexColor": "#1A1A1A", "spritePath": "The Hollow Oak/Leaves/Black",  "audioPath": "The Hollow Oak/Colors/Black.mp3"  },
+    { "id": "gray",   "displayName": "GRAY",   "hexColor": "#7F8C8D", "spritePath": "The Hollow Oak/Leaves/Gray",   "audioPath": "The Hollow Oak/Colors/Gray.mp3"   },
+    { "id": "brown",  "displayName": "BROWN",  "hexColor": "#8B5E3C", "spritePath": "The Hollow Oak/Leaves/Brown",  "audioPath": "The Hollow Oak/Colors/Brown.mp3"  }
+  ],
+  "rounds": [
+    {
+      "roundNumber": 1,
+      "sequenceLength": 3,
+      "availableColors": ["yellow","orange","red","green","blue","purple"],
+      "newLeafColors": []
+    },
+    {
+      "roundNumber": 2,
+      "sequenceLength": 3,
+      "availableColors": ["yellow","orange","red","green","blue","purple"],
+      "newLeafColors": []
+    },
+    {
+      "roundNumber": 3,
+      "sequenceLength": 3,
+      "availableColors": ["yellow","orange","red","green","blue","purple"],
+      "newLeafColors": []
+    },
+    {
+      "roundNumber": 4,
+      "sequenceLength": 4,
+      "availableColors": ["yellow","orange","red","green","blue","purple","white"],
+      "newLeafColors": ["white"]
+    },
+    {
+      "roundNumber": 5,
+      "sequenceLength": 4,
+      "availableColors": ["yellow","orange","red","green","blue","purple","white","pink"],
+      "newLeafColors": ["pink"]
+    },
+    {
+      "roundNumber": 6,
+      "sequenceLength": 5,
+      "availableColors": ["yellow","orange","red","green","blue","purple","white","pink"],
+      "newLeafColors": []
+    },
+    {
+      "roundNumber": 7,
+      "sequenceLength": 5,
+      "availableColors": ["yellow","orange","red","green","blue","purple","white","pink","black","gray","brown"],
+      "newLeafColors": ["black","gray","brown"]
+    }
+  ]
+}

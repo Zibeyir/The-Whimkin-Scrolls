@@ -8,5 +8,7 @@
     BoilingStart,
     HornStart,
     ScrollStart,
+    MusicBoxStart,
+    HollowOakStart,
     MapIntro // Gələcəkdə yeni dialoqlar bura əlavə olunacaq
 }

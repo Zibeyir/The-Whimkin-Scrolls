@@ -419,7 +419,9 @@ public class AncientScrollsManager : MonoBehaviour
         if (!_gameData.ancientScrollsLevelsDone[levelIndex])
         {
             _gameData.ancientScrollsLevelsDone[levelIndex] = true;
-            _gameData.tokens++;
+            //_gameData.tokens++;
+            Debug.Log("Toekn 2");
+
             Debug.Log($"[AncientScrolls] Level {_currentLevel} token qazanıldı.");
         }
         else
@@ -490,6 +492,7 @@ public class AncientScrollsManager : MonoBehaviour
 
         if (PlayerPrefs.GetInt("OracleCompleted", 0) == 0)
         {
+            Debug.Log("Toekn 1");
             _gameData.tokens++;
             SaveSystem.Save(_gameData);
             PlayerPrefs.SetInt("OracleCompleted", 1);

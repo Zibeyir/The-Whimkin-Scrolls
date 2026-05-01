@@ -11,5 +11,6 @@ public enum MikaExpression
     n_n,
     QuestionWink,
     Shiny,
-    PointLeft
+    PointLeft,
+    Surprised, Question, Wink, Neutral, PayAttention, Question2, Glow
 }
