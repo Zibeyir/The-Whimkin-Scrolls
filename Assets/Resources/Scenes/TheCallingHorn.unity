@@ -1821,8 +1821,16 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 276622478639301613, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: m_fontSize
+      value: 57
+      objectReference: {fileID: 0}
+    - target: {fileID: 276622478639301613, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: m_margin.x
+      value: 299.7175
+      objectReference: {fileID: 0}
+    - target: {fileID: 276622478639301613, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
       propertyPath: m_margin.y
-      value: 397.28693
+      value: 284.33188
       objectReference: {fileID: 0}
     - target: {fileID: 276622478639301613, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
       propertyPath: m_VerticalAlignment
@@ -1832,13 +1840,17 @@ PrefabInstance:
       propertyPath: m_HorizontalAlignment
       value: 2
       objectReference: {fileID: 0}
-    - target: {fileID: 1102812891114955601, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
-      propertyPath: m_SizeDelta.y
+    - target: {fileID: 937646170549982180, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1102812891114955601, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 497
+      objectReference: {fileID: 0}
+    - target: {fileID: 1102812891114955601, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 14
+      value: -88
       objectReference: {fileID: 0}
     - target: {fileID: 1752151973219358034, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
       propertyPath: OutputAudioMixerGroup
@@ -1888,6 +1900,10 @@ PrefabInstance:
       propertyPath: dialogueCSV
       value: 
       objectReference: {fileID: 4900000, guid: 01d12f0e28a009d4495a95cce254feec, type: 3}
+    - target: {fileID: 3935348740057514253, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: m_Alpha
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5452468024107040633, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
       propertyPath: m_IsActive
       value: 1

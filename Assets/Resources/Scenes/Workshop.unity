@@ -1402,6 +1402,14 @@ PrefabInstance:
       propertyPath: m_HorizontalAlignment
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 937646170549982180, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1102812891114955601, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -88
+      objectReference: {fileID: 0}
     - target: {fileID: 2031397295419958742, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -1450,6 +1458,10 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3935348740057514253, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
+      propertyPath: m_Alpha
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6159858938284363911, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
       propertyPath: m_Name
       value: DialogSystem
@@ -1460,7 +1472,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7600894651217994293, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8250782773459067179, guid: d422fd16dcd00eb408c9a15befade16e, type: 3}
       propertyPath: m_Enabled
@@ -6732,9 +6744,17 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5094367603288815013, guid: 4986e84fe545ee04690c3a1a0a5287ac, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5094367603288815013, guid: 4986e84fe545ee04690c3a1a0a5287ac, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 5094367603288815013, guid: 4986e84fe545ee04690c3a1a0a5287ac, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
-      objectReference: {fileID: 2026663516}
+      objectReference: {fileID: 2069368852}
     - target: {fileID: 5094367603288815013, guid: 4986e84fe545ee04690c3a1a0a5287ac, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
       value: 
@@ -6743,6 +6763,26 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[2].m_Target
       value: 
       objectReference: {fileID: 2026663516}
+    - target: {fileID: 5094367603288815013, guid: 4986e84fe545ee04690c3a1a0a5287ac, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: OpenScene
+      objectReference: {fileID: 0}
+    - target: {fileID: 5094367603288815013, guid: 4986e84fe545ee04690c3a1a0a5287ac, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: GameManager, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 5094367603288815013, guid: 4986e84fe545ee04690c3a1a0a5287ac, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_IntArgument
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 5094367603288815013, guid: 4986e84fe545ee04690c3a1a0a5287ac, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgument
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5094367603288815013, guid: 4986e84fe545ee04690c3a1a0a5287ac, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
     - target: {fileID: 5690079053579844441, guid: 4986e84fe545ee04690c3a1a0a5287ac, type: 3}
       propertyPath: m_Name
       value: Background

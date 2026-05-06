@@ -32,6 +32,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Resources/Scenes/HollowOak.unity
     guid: a23926ad9a80b7d4fb3d6829af0de200
+  - enabled: 1
+    path: Assets/Resources/Scenes/MusicBox.unity
+    guid: fcaa163691c40464a882edf99b83112b
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

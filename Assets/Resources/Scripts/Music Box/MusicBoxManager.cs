@@ -56,9 +56,9 @@ public class MusicBoxManager : MonoBehaviour
     private void Start()
     {
         // Ekranı Horizontal (Landscape) etmək (Əgər avtomatik deyilsə)
-        Screen.orientation = ScreenOrientation.LandscapeLeft;
+        //Screen.orientation = ScreenOrientation.LandscapeLeft;
 
-        _gameData = SaveSystem.Load();
+        //_gameData = SaveSystem.Load();
 
         // UI Başlanğıc vəziyyəti
         if (tokenSign != null) tokenSign.SetActive(false);
@@ -77,7 +77,7 @@ public class MusicBoxManager : MonoBehaviour
 
         // Dialog + başlanğıc
         DialogueManager.Instance.OnDialogueEnded = OnIntroComplete;
-        DialogueManager.Instance.StartDialogue("MusicBox_1", DialogueKey.MusicBoxStart); // Key-i öz sisteminə görə adlandırarsan
+        DialogueManager.Instance.StartDialogue("MB_1", DialogueKey.MusicBoxStart); // Key-i öz sisteminə görə adlandırarsan
     }
 
     private void OnDestroy()

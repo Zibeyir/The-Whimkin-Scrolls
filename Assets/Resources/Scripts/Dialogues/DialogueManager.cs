@@ -147,7 +147,7 @@ public class DialogueManager : MonoBehaviour
             }
             else
             {
-                currentData.hasSeenScrollIntro = true;
+                currentData.hasSeenHollowOakIntro = true; 
                 SaveSystem.Save(currentData);
             }
         }
