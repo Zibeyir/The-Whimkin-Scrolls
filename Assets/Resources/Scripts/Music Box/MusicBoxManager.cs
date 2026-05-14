@@ -26,7 +26,7 @@ public class MusicBoxManager : MonoBehaviour
     [Header("━━ Video & UI ━━")]
     public VideoPlayer karaokeVideoPlayer;
     public Button playPauseButton;
-   
+
 
     [Tooltip("Play və Pause vəziyyətləri üçün ikonlar (PlayPause düyməsinin Image-i dəyişəcək)")]
     public Sprite playIcon;
@@ -43,11 +43,18 @@ public class MusicBoxManager : MonoBehaviour
     public AudioClip tokenGotClip;
     public AudioClip tokenTouchClip;
 
+    [Header("━━ Background Music ━━")]
+    [Tooltip("Music Box-un arxa plan musiqisi. Dialog zamanı səsi aşağı düşür.")]
+    public AudioSource backgroundMusicSource;
+
+    public GameObject TutorialVideoScreen; // Əgər tutorial video varsa, onu burada göstərəcəyik
+    public VideoPlayer tutorialPlayer;
     // ═══════════════════════════════════════════════════════════
     //  Private Variables
     // ═══════════════════════════════════════════════════════════
     private PlayerData _gameData;
     private bool _isVideoFinished = false;
+    private float _originalBGMVolume = 1f;
 
     // ═══════════════════════════════════════════════════════════
     //  Unity Lifecycle
@@ -58,7 +65,16 @@ public class MusicBoxManager : MonoBehaviour
         // Ekranı Horizontal (Landscape) etmək (Əgər avtomatik deyilsə)
         //Screen.orientation = ScreenOrientation.LandscapeLeft;
 
-        //_gameData = SaveSystem.Load();
+        _gameData = SaveSystem.Load();
+
+        // Dialog zamanı BGM-i aşağı çəkmək üçün DialogueManager-ə öz AudioSource-unu ötür
+        // (DialogueManager.backgroundMusic sahəsi Inspector-da bağlıdırsa avtomatik işləyir)
+        // Lakin Music Box-un öz musiqisi varsa onu burada əl ilə idarə edirik:
+        if (DialogueManager.Instance != null && backgroundMusicSource != null)
+        {
+            DialogueManager.Instance.backgroundMusic = backgroundMusicSource;
+            _originalBGMVolume = backgroundMusicSource.volume;
+        }
 
         // UI Başlanğıc vəziyyəti
         if (tokenSign != null) tokenSign.SetActive(false);
@@ -67,7 +83,7 @@ public class MusicBoxManager : MonoBehaviour
 
         // Düymə dinləyiciləri (Listeners)
         playPauseButton.onClick.AddListener(TogglePlayPause);
-    
+
 
         if (tokenCollectButton != null)
             tokenCollectButton.onClick.AddListener(OnTokenCollected);
@@ -75,11 +91,17 @@ public class MusicBoxManager : MonoBehaviour
         // Videonun bitməsini (loop point) izləmək üçün event
         karaokeVideoPlayer.loopPointReached += OnVideoEnd;
 
+      
+    }
+    public void RotatePhone()
+    {
+        tutorialPlayer.Stop();
+        TutorialVideoScreen.SetActive(false);
+       
         // Dialog + başlanğıc
         DialogueManager.Instance.OnDialogueEnded = OnIntroComplete;
         DialogueManager.Instance.StartDialogue("MB_1", DialogueKey.MusicBoxStart); // Key-i öz sisteminə görə adlandırarsan
     }
-
     private void OnDestroy()
     {
         // Yaddaş sızmasının qarşısını almaq üçün event-i silirik
@@ -88,7 +110,11 @@ public class MusicBoxManager : MonoBehaviour
 
     private void OnIntroComplete()
     {
-        // Dialog bitdi, videonu başlat
+        // Dialog bitdi — BGM-i əvvəlki səviyyəyə qaytar
+        if (backgroundMusicSource != null)
+            backgroundMusicSource.DOFade(_originalBGMVolume, 0.5f);
+
+        // Videonu başlat
         karaokeVideoPlayer.Play();
         UpdatePlayPauseIcon(true);
     }

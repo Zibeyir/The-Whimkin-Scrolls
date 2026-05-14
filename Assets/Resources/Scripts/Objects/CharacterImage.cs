@@ -18,9 +18,9 @@ public class CharacterImage : MonoBehaviour
     {
         PlayerData data = SaveSystem.Load();
 
-        portraitDisplay.sprite = portraits[data.characterID]; // Başlangıçta ilk portreyi göster
-        portraitDisplay2.sprite = portraits[data.characterID]; // Başlangıçta ilk portreyi göster
-        portraitDisplayDialogue.sprite = portraits[data.characterID];  // Başlangıçta ilk portreyi göster
+        if(portraitDisplay!=null) portraitDisplay.sprite = portraits[data.characterID]; // Başlangıçta ilk portreyi göster
+        if (portraitDisplay2 != null) portraitDisplay2.sprite = portraits[data.characterID]; // Başlangıçta ilk portreyi göster
+        if (portraitDisplayDialogue != null) portraitDisplayDialogue.sprite = portraits[data.characterID];  // Başlangıçta ilk portreyi göster
 
     }
   

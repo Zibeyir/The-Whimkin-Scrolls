@@ -33,9 +33,9 @@ public class HollowOakManager : MonoBehaviour
 
     [Header("━━ Proyeksiya Paneli ━━")]
     public TextMeshProUGUI projectionText;   // Renk adı burda görünür
-    public CanvasGroup     projectionPanel;  // Bütün projeksiyanın CanvasGroup-u
-    public float           wordShowDuration   = 1.2f;  // Hər söz neçə saniyə görünür
-    public float           wordFadeDuration   = 0.35f; // Fade sürəti
+    public CanvasGroup projectionPanel;  // Bütün projeksiyanın CanvasGroup-u
+    public float wordShowDuration = 1.2f;  // Hər söz neçə saniyə görünür
+    public float wordFadeDuration = 0.35f; // Fade sürəti
 
     [Header("━━ Yarpaqlar ━━")]
     [Tooltip("Inspector-da bütün 11 yaprağı sırayla əlavə et. colorId aşağıda təyin edilir.")]
@@ -51,17 +51,18 @@ public class HollowOakManager : MonoBehaviour
     public TextMeshProUGUI roundText;        // "Round 3 / 7"
 
     [Header("━━ Lampy Hint ━━")]
-    public Button   lampyHintButton;
+    public Button lampyHintButton;
     public Animator lampyAnimator;
-    public int      maxHintsPerRound = 2;
+    public Transform lampyHomePosition;   // Lampy-nin normal dayanacaq nöqtəsi (Inspector-dan sürüklə)
+    public int maxHintsPerRound = 2;
 
     [Header("━━ Audio ━━")]
     public AudioSource colorAudioSource;     // Rəng pronunciation
     public AudioSource sfxAudioSource;
-    public AudioClip   leafCorrectClip;      // Fairy glitter
-    public AudioClip   leafWrongClip;
-    public AudioClip   roundCompleteClip;
-    public AudioClip   fragmentEarnedClip;
+    public AudioClip leafCorrectClip;      // Fairy glitter
+    public AudioClip leafWrongClip;
+    public AudioClip roundCompleteClip;
+    public AudioClip fragmentEarnedClip;
 
     [Header("━━ Mika Feedback ━━")]
     public AudioSource mikaFeedbackSource;
@@ -69,25 +70,25 @@ public class HollowOakManager : MonoBehaviour
     public AudioClip[] mikaIncorrectClips;
 
     [Header("━━ Fragment Sequence UI ━━")]
-    public CanvasGroup   blurOverlay;
-    public GameObject    fragmentSign;
+    public CanvasGroup blurOverlay;
+    public GameObject fragmentSign;
     public RectTransform fragmentIcon;       // Fragment1.png
-    public Button        fragmentCollectBtn;
+    public Button fragmentCollectBtn;
 
     // ═══════════════════════════════════════════════════════════
     //  Private
     // ═══════════════════════════════════════════════════════════
 
-    private HollowOakDatabase   _db;
-    private PlayerData          _gameData;
+    private HollowOakDatabase _db;
+    private PlayerData _gameData;
 
     // Runtime state
-    private int            _roundIndex       = 0;
-    private int            _failCount        = 0;
-    private int            _hintsUsed        = 0;
-    private int            _playerInputIdx   = 0;  // Oyunçu sıradakı neçənciyi basacaq
-    private List<string>   _currentSequence  = new List<string>();  // Bu raundun ardıcıllığı
-    private bool           _inputEnabled     = false;
+    private int _roundIndex = 0;
+    private int _failCount = 0;
+    private int _hintsUsed = 0;
+    private int _playerInputIdx = 0;  // Oyunçu sıradakı neçənciyi basacaq
+    private List<string> _currentSequence = new List<string>();  // Bu raundun ardıcıllığı
+    private bool _inputEnabled = false;
 
     // Rəng id → tərif xəritəsi
     private Dictionary<string, HollowOakColorDef> _colorMap =
@@ -99,7 +100,7 @@ public class HollowOakManager : MonoBehaviour
 
     // Animator hash-lar
     private static readonly int AnimHappy = Animator.StringToHash("Happy");
-    private static readonly int AnimIdle  = Animator.StringToHash("Idle");
+    private static readonly int AnimIdle = Animator.StringToHash("Idle");
 
     private HollowOakRoundDef CurrentRound => _db.rounds[_roundIndex];
 
@@ -114,9 +115,9 @@ public class HollowOakManager : MonoBehaviour
         // UI başlanğıc
         SetStatus("");
         if (projectionPanel != null) { projectionPanel.alpha = 0; projectionPanel.gameObject.SetActive(false); }
-        if (blurOverlay     != null) { blurOverlay.alpha = 0; blurOverlay.gameObject.SetActive(false); }
-        if (fragmentSign    != null) fragmentSign.SetActive(false);
-        if (fragmentIcon    != null) fragmentIcon.gameObject.SetActive(false);
+        if (blurOverlay != null) { blurOverlay.alpha = 0; blurOverlay.gameObject.SetActive(false); }
+        if (fragmentSign != null) fragmentSign.SetActive(false);
+        if (fragmentIcon != null) fragmentIcon.gameObject.SetActive(false);
 
         // Bütün yarpaqları gizlət — raundda aktiv olacaqlar açılacaq
         foreach (var leaf in allLeaves) leaf.SetVisible(false);
@@ -172,8 +173,8 @@ public class HollowOakManager : MonoBehaviour
 
     private void StartRound()
     {
-        _failCount  = 0;
-        _hintsUsed  = 0;
+        _failCount = 0;
+        _hintsUsed = 0;
         _inputEnabled = false;
 
         UpdateRoundText();
@@ -292,7 +293,7 @@ public class HollowOakManager : MonoBehaviour
         else
             projectionText.color = Color.white;
 
-        projectionText.text  = def.displayName;
+        projectionText.text = def.displayName;
         projectionText.alpha = 0f;
 
         // Fade in
@@ -316,7 +317,7 @@ public class HollowOakManager : MonoBehaviour
     private void BeginPlayerInputPhase()
     {
         _playerInputIdx = 0;
-        _inputEnabled   = true;
+        _inputEnabled = true;
         EnableAllLeaves(true);
         SetStatus("Repeat the sequence!");
     }
@@ -417,15 +418,27 @@ public class HollowOakManager : MonoBehaviour
         if (_hintsUsed >= maxHintsPerRound) return;
 
         _hintsUsed++;
+        Debug.Log($"[HollowOak] Hint {_hintsUsed}/{maxHintsPerRound}");
+        StartCoroutine(LampyHintRoutine());
+    }
+
+    private IEnumerator LampyHintRoutine()
+    {
+        _inputEnabled = false;
 
         string nextColor = _currentSequence[_playerInputIdx];
-        if (_leafMap.ContainsKey(nextColor))
-        {
-            _leafMap[nextColor].StartHintGlow();
-            lampyAnimator?.SetTrigger(AnimHappy);
-        }
 
-        Debug.Log($"[HollowOak] Hint {_hintsUsed}/{maxHintsPerRound}");
+        // Lampy şad animasiya (yerindən tərpənmir)
+        lampyAnimator?.SetTrigger(AnimHappy);
+
+        // Düzgün yarpaq titrəyir
+        if (_leafMap.ContainsKey(nextColor))
+            _leafMap[nextColor].StartHintGlow();
+
+        // Animasiya bitənə qədər gözlə
+        yield return new WaitForSeconds(2.0f);
+
+        _inputEnabled = true;
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -434,14 +447,24 @@ public class HollowOakManager : MonoBehaviour
 
     private IEnumerator FragmentSequence()
     {
-        // Hollow Oak final dialogu
-        DialogueManager.Instance.OnDialogueEnded = OnFinalDialogueComplete;
-        DialogueManager.Instance.StartDialogue("HO_Final_01", DialogueKey.None);
+        // GDD: HO_10 ve HO_11 oyun bittikten SONRA, fragment verilmeden ÖNCE oynar
+        if (PlayerPrefs.GetInt("HollowOakCompleted", 0) == 0)
+        {
+            PlayerPrefs.SetInt("HollowOakCompleted", 1);
+            DialogueManager.Instance.OnDialogueEnded = OnFinalDialogueComplete;
+            DialogueManager.Instance.StartDialogue("HO_10", DialogueKey.None);
+        }
+        else
+        {
+            OnFinalDialogueComplete();
+        }
+      
         yield break;
     }
 
     private void OnFinalDialogueComplete()
     {
+        // HO_10 nextId1=HO_11, HO_11 nextId1="" → EndDialogue → bu callback → fragment UI
         StartCoroutine(ShowFragmentUI());
     }
 

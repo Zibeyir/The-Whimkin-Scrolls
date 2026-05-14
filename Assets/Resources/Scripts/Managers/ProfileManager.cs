@@ -18,7 +18,7 @@ public class ProfileManager : MonoBehaviour
     [Header("Avatar Şəkilləri")]
     [Tooltip("Oyunçunun seçə biləcəyi bütün xarakter şəkillərini sırayla bura yığ (ID 0, 1, 2...)")]
     public Sprite[] characterSprites;
-
+    public GameObject[] Fragments;
     private void OnEnable()
     {
         // Panel hər dəfə açılanda məlumatları yeniləsin
@@ -54,7 +54,13 @@ public class ProfileManager : MonoBehaviour
             data.xp = calculatedXP;
             SaveSystem.Save(data);
         }
-
+        if (data.scrollFragments.Count >= 1)
+        {
+            for (int i = 0; i < data.scrollFragments.Count; i++)
+            {
+                Fragments[i].SetActive(true);   
+            }
+        }
         if (levelText != null) levelText.text = calculatedLevel.ToString();
         levelTextMap.text = calculatedLevel.ToString();
         // 4. XP Bar animasiyası (DOTween ilə yumşaq dolma effekti) 

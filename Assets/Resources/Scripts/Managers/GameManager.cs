@@ -29,8 +29,9 @@ public class GameManager : MonoBehaviour
 
         if (currentData.isWorkshopUnlocked)
         {
+
             if (Locks.Count > 0) Locks[0].SetActive(false);
-            if (LampyMap.Instance != null) LampyMap.Instance.FlyToPoint(1);
+            if (LampyMap.Instance != null) LampyMap.Instance.FlyToPoint(2);
         }
         else
         {

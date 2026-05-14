@@ -469,7 +469,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4041982459015594551}
-  - component: {fileID: 4717322200290594009}
   m_Layer: 0
   m_Name: GameManager (1)
   m_TagString: Untagged
@@ -492,23 +491,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 6085029104607279436}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4717322200290594009
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 998567685707072583}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7011f3e182347294388f852387cd4954, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  languageCG: {fileID: 809809577101384700}
-  characterCG: {fileID: 8904105305949281392}
-  blurCG: {fileID: 4977580563442379824}
-  fadeDuration: 0.5
-  startDelay: 2
 --- !u!1 &1576640788160833182
 GameObject:
   m_ObjectHideFlags: 0
@@ -789,8 +771,8 @@ RectTransform:
   m_GameObject: {fileID: 3160260702763826950}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1.2, y: 1.2, z: 1.2}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 550414192448163538}
   - {fileID: 1667411512576151284}
@@ -832,7 +814,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd3cdb3248362344592f954fa77be7ce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterCreationUI
-  mainMenu: {fileID: 0}
   leftButton: {fileID: 3027699139077888136}
   rightButton: {fileID: 1991907277833525665}
   portraitDisplay: {fileID: 7608293641253377244}
@@ -840,6 +821,7 @@ MonoBehaviour:
   diceButton: {fileID: 4372569841482054157}
   confirmButton: {fileID: 2504195083193204931}
   cancelButton: {fileID: 1833535177343197892}
+  characterImage: {fileID: 0}
   portraits:
   - {fileID: 21300000, guid: a38c27d579cbe514abb946ad7514603b, type: 3}
   - {fileID: 21300000, guid: 37905d5237722b7439a61c563aed5e96, type: 3}
@@ -858,9 +840,9 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3160260702763826950}
   m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
 --- !u!1 &3581807002818896026
 GameObject:
@@ -932,7 +914,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChooseLanguage
   defaultLanguage: 0
   currentLanguage: 0
-  mainMenu: {fileID: 0}
+  TutorialSelectLanguage: 1
 --- !u!225 &809809577101384700
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -941,9 +923,9 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3581807002818896026}
   m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
 --- !u!1 &4169266250837453688
 GameObject:
@@ -1556,7 +1538,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_TargetDisplay: 0
 --- !u!114 &3385755064506768827
 MonoBehaviour:
@@ -2183,7 +2165,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.69411767}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2208,9 +2190,9 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7501817857016397158}
   m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
+  m_Alpha: 0
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
 --- !u!1 &7796541581569959038
 GameObject:

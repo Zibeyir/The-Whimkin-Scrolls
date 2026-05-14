@@ -41,7 +41,7 @@ public class PlayerData
 
 public static class SaveSystem
 {
-    private static string path = Path.Combine(Application.persistentDataPath, "player_save_final45.json");
+    private static string path = Path.Combine(Application.persistentDataPath, "player_save_final51.json");
 
     public static void Save(PlayerData data)
     {
